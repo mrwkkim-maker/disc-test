@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>DISC 검사와 멤버 궁합</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root{
+    --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef1f8; --ink:#171b26; --muted:#5b6376;
+    --line:#dde2ee; --accent:#3e63dd; --accent-ink:#ffffff;
+    --d:#e5484d; --i:#e8930c; --s:#1f9d63; --c:#3e63dd;
+    --d-bg:#fdecec; --i-bg:#fdf3e0; --s-bg:#e6f6ee; --c-bg:#e9eefd;
+    --shadow:0 10px 30px rgba(23,27,38,.08);
+    color-scheme:light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10131c; --surface:#1a1f2e; --surface2:#232a3f; --ink:#eef1fa; --muted:#a6aec4;
+      --line:#2e3650; --accent:#7d9bff; --accent-ink:#10131c;
+      --d:#ff6369; --i:#ffb224; --s:#3dd68c; --c:#7d9bff;
+      --d-bg:#3a1d22; --i-bg:#3a2c14; --s-bg:#14301f; --c-bg:#1d2a4d;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 18px 72px}
+  .nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1060px;margin:0 auto;padding:10px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .nav a{text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;padding:9px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);min-height:38px;display:inline-flex;align-items:center}
+  .nav a.cta{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .nav .dots{display:flex;gap:4px;margin-right:2px}
+  .nav .dots span{width:10px;height:10px;border-radius:3px}
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;padding:38px 0 8px}
+  .hero h1{font-size:clamp(30px,5.4vw,48px);line-height:1.16;margin:0 0 14px;letter-spacing:-.02em}
+  .hero h1 .hl-d{color:var(--d)} .hero h1 .hl-i{color:var(--i)} .hero h1 .hl-s{color:var(--s)} .hero h1 .hl-c{color:var(--c)}
+  .hero p.lead{margin:0 0 22px;color:var(--muted);font-size:17px;max-width:36em}
+  .steps{display:grid;gap:10px;margin:0 0 24px;padding:0;list-style:none}
+  .steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+  .steps b.num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;margin-top:1px}
+  .steps span{color:var(--muted)} .steps strong{color:var(--ink)}
+  .quad{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .quad .tile{border-radius:22px;padding:20px 18px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}
+  .quad .tile .letter{font-size:44px;font-weight:800;line-height:1}
+  .quad .tile .tname{font-weight:800;font-size:16px;margin-top:10px}
+  .quad .tile .tdesc{font-size:13px;color:var(--muted)}
+  .tile.td{background:var(--d-bg)} .tile.td .letter{color:var(--d)}
+  .tile.ti{background:var(--i-bg)} .tile.ti .letter{color:var(--i)}
+  .tile.ts{background:var(--s-bg)} .tile.ts .letter{color:var(--s)}
+  .tile.tc{background:var(--c-bg)} .tile.tc .letter{color:var(--c)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:15px;padding:12px 20px;border-radius:14px;min-height:48px;text-decoration:none;transition:transform .12s ease,background .12s ease}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.ghost{background:transparent}
+  .btn.small{min-height:40px;padding:8px 14px;font-size:14px;border-radius:11px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap}
+  section{padding-top:44px;scroll-margin-top:76px}
+  .sec-head{margin-bottom:18px}
+  .sec-head h2{font-size:clamp(23px,3.6vw,30px);margin:0 0 6px;letter-spacing:-.02em}
+  .sec-head p{margin:0;color:var(--muted);font-size:15px;max-width:46em}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+  .method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+  .method{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+  .method h3{margin:0 0 6px;font-size:16px}
+  .method p{margin:0;color:var(--muted);font-size:14px}
+  .method .tag{display:inline-block;font-weight:800;font-size:12.5px;padding:3px 9px;border-radius:999px;margin-bottom:9px;background:var(--surface2)}
+  .callout{background:var(--surface2);border-radius:16px;padding:16px 18px;font-size:14.5px;color:var(--muted);margin-bottom:16px}
+  .callout strong{color:var(--ink)}
+  .name-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:20px}
+  .field{display:grid;gap:6px}
+  .field label{font-size:13px;font-weight:700;color:var(--muted)}
+  .field input,.field select,.field textarea{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;font-size:16px}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .progress-meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px;gap:10px;flex-wrap:wrap}
+  .progress{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-bottom:22px}
+  .progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--d),var(--i),var(--s),var(--c));transition:width .3s ease}
+  .q-text{font-size:clamp(19px,3vw,23px);font-weight:800;letter-spacing:-.01em;margin:0 0 6px}
+  .q-sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .pick-status{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .pick-status span{font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+  .pick-status span.done{color:var(--ink);border-color:var(--accent)}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .choice{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--surface2);border:2px solid transparent;border-radius:16px;padding:14px;min-height:78px}
+  .choice .ctext{flex:1;font-size:15.5px;font-weight:600;line-height:1.45}
+  .choice.ranked{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface2))}
+  .choice .rank-badge{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1.5px dashed var(--line);color:var(--muted);font-weight:800;font-size:13px;line-height:1.15;text-align:center}
+  .choice.ranked .rank-badge{background:var(--accent);border:1.5px solid var(--accent);color:var(--accent-ink);font-size:17px}
+  .choice.ranked .rank-badge small{display:block;font-size:10.5px;font-weight:700;opacity:.85}
+  .choice .rank-hint{flex:none;font-size:12px;font-weight:700;color:var(--muted)}
+  .test-foot{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap;align-items:center}
+  .hint{font-size:13px;color:var(--muted);margin-top:14px}
+  #result{display:none;scroll-margin-top:76px}
+  .result-top{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin-bottom:20px}
+  .big-badge{min-width:118px;height:118px;padding:0 18px;border-radius:30px;display:grid;place-items:center;font-weight:800;box-shadow:var(--shadow);letter-spacing:.01em}
+  .result-top h3{margin:0 0 4px;font-size:26px;letter-spacing:-.02em}
+  .result-top .combo{font-weight:700;color:var(--muted);margin:0 0 8px}
+  .result-top p.desc{margin:0;color:var(--muted);font-size:15px;max-width:42em}
+  .subhead{font-size:17px;margin:26px 0 10px;letter-spacing:-.01em}
+  .subhead:first-of-type{margin-top:6px}
+  .derive{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface2);border-radius:16px;padding:16px;margin-bottom:14px}
+  .derive .chip{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800;font-size:15px}
+  .derive .chip small{color:var(--muted);font-weight:700}
+  .derive .chip.out{opacity:.55}
+  .derive .arrow{color:var(--muted);font-weight:800}
+  .derive .cut{flex-basis:100%;font-size:13.5px;color:var(--muted);font-weight:700}
+  .derive .verdict-line{flex-basis:100%;font-size:16px;font-weight:800}
+  .table-wrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:8px}
+  table.score{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--surface)}
+  table.score th,table.score td{padding:11px 12px;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  table.score th{background:var(--surface2);font-size:13px;color:var(--muted)}
+  table.score th:first-child,table.score td:first-child{text-align:left;font-weight:800}
+  table.score tr:last-child td{border-bottom:none}
+  table.score tr.in td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+  .pos{font-weight:800}.neg{color:var(--muted);font-weight:700}
+  .graph-wrap{background:var(--surface2);border-radius:18px;padding:16px 10px 8px;margin-bottom:10px}
+  .graph-wrap svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;font-weight:700;color:var(--muted);padding:4px 8px 10px}
+  .legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .mini{background:var(--surface2);border-radius:16px;padding:16px}
+  .mini h4{margin:0 0 8px;font-size:14px}
+  .mini ul{margin:0;padding-left:17px;color:var(--muted);font-size:14px;display:grid;gap:4px}
+  .mini p{margin:0;color:var(--muted);font-size:14px}
+  .mini p+p{margin-top:8px}
+  .code-box{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--surface2);border:1px dashed var(--line);border-radius:16px;padding:16px;margin:18px 0}
+  .code-box code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15.5px;font-weight:700;word-break:break-all}
+  .code-box .lbl{font-size:13px;font-weight:700;color:var(--muted);width:100%}
+  .type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .type-card{border-radius:20px;padding:20px;border:1px solid var(--line);background:var(--surface)}
+  .type-card .letter{font-size:36px;font-weight:800;line-height:1}
+  .type-card h3{margin:8px 0 2px;font-size:17px}
+  .type-card .kw{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 10px}
+  .type-card p{margin:0 0 10px;font-size:14px;color:var(--muted)}
+  .type-card .talk{font-size:13.5px;background:var(--surface2);border-radius:12px;padding:10px 12px;margin:0;color:var(--ink)}
+  .type-card .talk b{display:block;font-size:12px;margin-bottom:2px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .filter{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px;min-height:40px}
+  .filter.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .pattern-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:12px}
+  .pattern-card{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);width:100%}
+  .pattern-card .pletters{font-size:24px;font-weight:800;letter-spacing:.02em}
+  .pattern-card .pname{font-weight:800;font-size:15.5px;margin:4px 0 4px}
+  .pattern-card .pess{color:var(--muted);font-size:13.5px;margin:0}
+  .pattern-card .pdetail{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:12px;font-size:13.5px;color:var(--muted)}
+  .pattern-card.open .pdetail{display:block}
+  .pattern-card .pdetail p{margin:0 0 8px}
+  .pattern-card .more{font-size:12.5px;font-weight:800;color:var(--accent);margin-top:10px;display:block}
+  .add-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .add-box{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+  .add-box h3{margin:0 0 6px;font-size:16px}
+  .add-box p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .add-box textarea{width:100%;min-height:104px;resize:vertical;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+  .inline-form{display:flex;gap:8px;flex-wrap:wrap}
+  .inline-form input{flex:1 1 110px}
+  .inline-form select{flex:1 1 170px}
+  .inline-form input,.inline-form select{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;font-size:16px}
+  .member-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px}
+  .member{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);position:relative}
+  .member .m-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-right:34px}
+  .m-badge{min-width:52px;height:48px;padding:0 8px;border-radius:14px;display:grid;place-items:center;font-size:16px;white-space:nowrap;font-weight:800;flex:none}
+  .member .m-name{font-weight:800;font-size:16px;word-break:break-all}
+  .member .m-type{font-size:13px;color:var(--muted);font-weight:700}
+  .member .del{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-size:15px;line-height:1}
+  .net-bars{display:grid;gap:7px}
+  .net-bar{display:grid;grid-template-columns:16px 1fr 46px;gap:8px;align-items:center;font-size:12.5px;font-weight:800}
+  .net-bar .track{position:relative;height:10px;border-radius:999px;background:var(--surface2);overflow:hidden}
+  .net-bar .track::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line);transform:translateX(-1px)}
+  .net-bar .fill{position:absolute;top:0;bottom:0;border-radius:999px}
+  .net-bar .v{text-align:right;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+  .net-bar.big{grid-template-columns:104px 1fr 52px;font-size:14px}
+  .net-bar.big .track{height:14px}
+  .empty{border:1.5px dashed var(--line);border-radius:20px;padding:28px 20px;text-align:center;color:var(--muted);margin-top:18px;background:var(--surface)}
+  .empty strong{color:var(--ink);display:block;font-size:16px;margin-bottom:6px}
+  #team{display:none;margin-top:22px;scroll-margin-top:76px}
+  .team-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .dist{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+  .dist .seg{height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;min-width:64px;padding:0 10px;color:#fff;flex:1}
+  .role-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px;font-size:14.5px}
+  .role-list li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .role-list .m-badge{min-width:52px;height:34px;font-size:13.5px;border-radius:10px}
+  .role-list span{color:var(--muted)}
+  .pair-list{display:grid;gap:10px;margin-top:14px}
+  .pair{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--surface2);border:2px solid transparent;border-radius:16px;padding:14px 16px;min-height:64px}
+  .pair.active{border-color:var(--accent)}
+  .pair .who{font-weight:800;font-size:15.5px;flex:1;min-width:0}
+  .pair .who small{display:block;color:var(--muted);font-weight:600;font-size:13px}
+  .pair .score{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .pair .score small{font-size:12px;color:var(--muted);font-weight:700}
+  .pair-detail{margin-top:16px}
+  .verdict{font-size:19px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+  .verdict-sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+  .toast{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);font-weight:700;font-size:14.5px;padding:13px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:50;max-width:calc(100vw - 36px);text-align:center;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:820px){
+    .hero{grid-template-columns:1fr;padding-top:26px}
+    .type-grid{grid-template-columns:1fr 1fr}
+    .grid3,.method-grid{grid-template-columns:1fr}
+    .add-grid,.team-grid,.grid2{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .options{grid-template-columns:1fr}
+    .type-grid{grid-template-columns:1fr}
+    .result-top{grid-template-columns:1fr;justify-items:start}
+    .card{padding:19px}
+    .quad .tile{min-height:112px}
+    table.score{font-size:13px}
+    table.score th,table.score td{padding:9px 6px}
+    .net-bar.big{grid-template-columns:84px 1fr 46px}
+    .choice{padding:12px}
+    .choice .rank-badge{width:46px;height:46px}
+  }
+  /* 폰: 질문·선택지·다음 버튼이 한 화면에 들어오는 검사 카드 */
+  @media (max-width:640px){
+    .nav-in{padding:8px 12px;gap:6px;flex-wrap:nowrap}
+    .nav .dots{display:none}
+    .nav a{font-size:13px;padding:7px 11px;min-height:34px;white-space:nowrap}
+    .nav a.hide-mobile{display:none}
+    section#test{padding-top:26px}
+    #test .sec-head{margin-bottom:12px}
+    #test .sec-head h2{font-size:21px}
+    #test .sec-head p{display:none}
+    .test-card{
+      display:flex;flex-direction:column;padding:16px;
+      scroll-margin-top:58px;
+      min-height:calc(100vh - 58px);
+      min-height:calc(100svh - 58px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    }
+    .test-card .name-row{margin-bottom:10px}
+    .test-card .field{flex:1}
+    .test-card .field label{display:none}
+    .test-card .field input{min-height:44px;padding:10px 13px;width:100%}
+    .test-card .progress-meta{margin-bottom:5px}
+    .test-card .progress{height:7px;margin-bottom:12px}
+    .test-card .q-text{font-size:19px;margin-bottom:3px}
+    .test-card .q-sub{font-size:12.5px;margin-bottom:10px}
+    .test-card .pick-status{display:none}
+    .test-card .options{flex:1;grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:8px}
+    .test-card .choice{min-height:56px;padding:10px 12px;gap:10px;border-radius:14px}
+    .test-card .choice .ctext{font-size:15px}
+    .test-card .choice .rank-badge{width:44px;height:44px}
+    .test-card .test-foot{flex-wrap:nowrap;margin-top:12px;gap:8px}
+    .test-card .test-foot .btn{font-size:13px;padding:8px 10px;min-height:44px;white-space:nowrap}
+    .test-card .test-foot #nextBtn{flex:1}
+    .test-card .hint{display:none}
+  }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="페이지 이동">
+  <div class="nav-in">
+    <span class="dots" aria-hidden="true">
+      <span style="background:var(--d)"></span><span style="background:var(--i)"></span><span style="background:var(--s)"></span><span style="background:var(--c)"></span>
+    </span>
+    <a href="#testCard" class="cta">검사하기</a>
+    <a href="#method" class="hide-mobile">채점 방식</a>
+    <a href="#patterns">40개 프로파일</a>
+    <a href="#members">멤버 궁합</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>행동유형평가서 그대로,<br><span class="hl-d">D</span><span class="hl-i">I</span><span class="hl-s">S</span><span class="hl-c">C</span> 40개 프로파일 검사</h1>
+      <p class="lead">15개 문항마다 나를 가장 잘 묘사하는 순서대로 4점·3점·2점·1점을 매기는 방식입니다. D·I·S·C 총점(각 15~60점)을 프로파일 그래프에 찍고, 중간선 35점을 넘은 요인만 점수 높은 순서로 조합해 40개 행동유형 프로파일 중 하나로 판정합니다(네 요인 모두 넘으면 균형형으로 표시).</p>
+      <ol class="steps">
+        <li><b class="num">1</b><span><strong>각자 검사</strong> — 링크를 공유하고 모두 15문항에 순위를 매겨요. 약 3분 걸립니다.</span></li>
+        <li><b class="num">2</b><span><strong>결과 코드 공유</strong> — D·I·S·C 총점이 담긴 코드를 단톡방에 올려요.</span></li>
+        <li><b class="num">3</b><span><strong>모아서 궁합 보기</strong> — 코드들을 붙여넣으면 프로파일과 총점 기준으로 궁합을 해설해요.</span></li>
+      </ol>
+      <div class="btn-row">
+        <a class="btn primary" href="#testCard">지금 검사 시작</a>
+        <a class="btn" href="#members">코드로 궁합부터 보기</a>
+      </div>
+    </div>
+    <div class="quad" aria-label="DISC 네 가지 성향">
+      <div class="tile td"><div class="letter">D</div><div><div class="tname">주도형</div><div class="tdesc">결단 · 추진 · 성과</div></div></div>
+      <div class="tile ti"><div class="letter">I</div><div><div class="tname">사교형</div><div class="tdesc">표현 · 설득 · 에너지</div></div></div>
+      <div class="tile ts"><div class="letter">S</div><div><div class="tname">안정형</div><div class="tdesc">협력 · 인내 · 조율</div></div></div>
+      <div class="tile tc"><div class="letter">C</div><div><div class="tname">신중형</div><div class="tdesc">분석 · 정확 · 품질</div></div></div>
+    </div>
+  </header>
+
+  <section id="method">
+    <div class="sec-head">
+      <h2>채점 방식 — 행동유형평가서 프로파일</h2>
+      <p>종이 평가서와 같은 구조입니다. 문항마다 네 가지 묘사에 순위를 매기므로, 점수는 남과의 우열이 아니라 내 안에서 어떤 요인이 앞서는지를 보여줍니다. 네 요인 총점의 합은 항상 150점입니다.</p>
+    </div>
+    <div class="method-grid">
+      <div class="method"><span class="tag">1단계 · 순위 매기기</span><h3>문항마다 4·3·2·1점</h3><p>15개 문항 각각에서 나를 가장 잘 묘사하는 것부터 4점, 3점, 2점, 1점을 줍니다. 같은 점수는 두 번 쓸 수 없어요.</p></div>
+      <div class="method"><span class="tag">2단계 · 총점과 그래프</span><h3>요인별 15~60점</h3><p>열마다 점수를 합산하면 D·I·S·C 총점이 됩니다. 평가서 프로파일 그래프처럼 10~60점 축에 네 총점을 찍고 선으로 잇습니다.</p></div>
+      <div class="method"><span class="tag">3단계 · 유형 조합</span><h3>35점 초과 요인만 순서대로</h3><p>중간선 35점을 넘은 요인만 남기고 점수 높은 순서로 조합합니다. 그 조합이 아래 40개 행동유형 프로파일 중 하나가 됩니다.</p></div>
+    </div>
+    <div class="callout"><strong>읽는 법:</strong> 예를 들어 D 45점, I 38점, S 35점, C 32점이면 35점을 넘은 D·I만 남아 <strong>D/I 결과지향형</strong>입니다. 반대로 I가 D보다 높으면 <strong>I/D 설득자형</strong>으로, 순서가 다르면 프로파일도 달라집니다. 35점 이하 요인도 “없는 성향”이 아니라 상대적으로 덜 드러나는 성향으로 함께 해석합니다.</div>
+  </section>
+
+  <section id="test">
+    <div class="sec-head">
+      <h2>행동유형평가서 · 15문항</h2>
+      <p>각 문항에서 나를 가장 잘 묘사한 순서대로 <strong>4점 → 3점 → 2점 → 1점</strong>을 매기세요. 화면에서는 닮은 순서대로 네 가지를 차례로 누르면 점수가 붙습니다. 둘 다 마음에 들어도, 둘 다 아니어도 상대적으로 더 가까운 쪽부터 순위를 정하는 것이 핵심입니다.</p>
+    </div>
+    <div class="card test-card" id="testCard">
+      <div class="name-row">
+        <div class="field">
+          <label for="myName">이름 또는 닉네임 (결과 코드에 들어가요)</label>
+          <input id="myName" type="text" maxlength="12" placeholder="이름 또는 닉네임 (예: 웅기)" aria-label="이름 또는 닉네임 (결과 코드에 들어가요)" autocomplete="off" />
+        </div>
+      </div>
+      <div class="progress-meta"><span id="qCount">1 / 15문항</span><span id="qLeft">15문항 남음</span></div>
+      <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+      <p class="q-text" id="qText"></p>
+      <p class="q-sub">닮은 순서대로 차례로 눌러주세요. 첫 번째가 4점, 마지막이 1점이고, 다시 누르면 취소돼요.</p>
+      <div class="pick-status" id="pickStatus"></div>
+      <div class="options" id="options"></div>
+      <div class="test-foot">
+        <button class="btn ghost small" id="prevBtn" type="button">← 이전 문항</button>
+        <button class="btn ghost small" id="restartBtn" type="button">처음부터 다시</button>
+        <button class="btn primary small" id="nextBtn" type="button">다음 문항 →</button>
+      </div>
+      <p class="hint">결과는 이 화면에만 표시되고 어디에도 저장되지 않아요. 공유하려면 결과 코드를 복사해 보내면 됩니다.</p>
+    </div>
+    <div class="card" id="result" aria-live="polite" style="margin-top:16px"></div>
+  </section>
+
+  <section id="types">
+    <div class="sec-head">
+      <h2>네 가지 기본 성향</h2>
+      <p>프로파일은 이 네 요인의 조합과 순서로 만들어집니다. 35점을 넘은 요인뿐 아니라 중간선 아래로 내려간 낮은 요인의 의미도 함께 읽어야 프로파일이 완성됩니다.</p>
+    </div>
+    <div class="type-grid" id="typeGrid"></div>
+  </section>
+
+  <section id="patterns">
+    <div class="sec-head">
+      <h2>DISC의 40개 행동유형 프로파일</h2>
+      <p>평가서 프로파일 표에 실린 40가지 그대로입니다. 35점을 넘은 요인의 개수와 순서로 갈리며, 요인이 1개면 집중형, 2개면 이중형, 3개면 다면형입니다. 카드를 눌러보면 자세한 해설이 열립니다.</p>
+    </div>
+    <div class="filters" id="patternFilters" role="group" aria-label="프로파일 필터">
+      <button type="button" class="filter active" data-len="0">전체</button>
+      <button type="button" class="filter" data-len="1">집중형 · 1글자</button>
+      <button type="button" class="filter" data-len="2">이중형 · 2글자</button>
+      <button type="button" class="filter" data-len="3">다면형 · 3글자</button>
+    </div>
+    <div class="pattern-grid" id="patternGrid"></div>
+  </section>
+
+  <section id="members">
+    <div class="sec-head">
+      <h2>멤버 궁합 · 팀 조합</h2>
+      <p>멤버들의 결과 코드를 모아 붙여넣으면 프로파일, 공통 강점과 서로 보완되는 지점, 공통 맹점, 팀에서 맡으면 좋은 역할까지 해설합니다. 입력한 내용은 이 화면을 벗어나면 사라져요.</p>
+    </div>
+    <div class="add-grid">
+      <div class="add-box">
+        <h3>결과 코드 붙여넣기</h3>
+        <p>단톡방에 올라온 코드들을 통째로 복사해 붙여넣어도 됩니다. 코드의 숫자는 D·I·S·C 총점(각 15~60점, 합계 150점)이에요. 이전 방식 코드도 변환해서 받을 수 있습니다.</p>
+        <textarea id="bulkInput" placeholder="예시)&#10;웅기:D45,I38,S35,C32&#10;소율:D32,I46,S40,C32" aria-label="결과 코드 붙여넣기"></textarea>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn primary small" id="bulkAddBtn" type="button">멤버 추가하기</button>
+          <button class="btn small" id="exampleBtn" type="button">예시 멤버로 먼저 보기</button>
+        </div>
+      </div>
+      <div class="add-box">
+        <h3>프로파일만 아는 멤버 추가</h3>
+        <p>검사는 안 했지만 프로파일을 짐작할 수 있는 멤버는 이름과 프로파일만으로 추가할 수 있어요. 총점은 프로파일에 맞는 대표 점수로 표시됩니다.</p>
+        <div class="inline-form">
+          <input id="manualName" type="text" maxlength="12" placeholder="이름" aria-label="멤버 이름" />
+          <select id="manualType" aria-label="행동유형 프로파일"></select>
+          <button class="btn small" id="manualAddBtn" type="button" style="min-height:48px">추가</button>
+        </div>
+        <p style="margin-top:16px">멤버가 2명 이상 모이면 궁합 해설이 자동으로 열립니다.</p>
+        <div class="btn-row">
+          <button class="btn ghost small" id="clearBtn" type="button">멤버 전체 지우기</button>
+        </div>
+      </div>
+    </div>
+    <div id="memberArea"></div>
+    <div id="team"></div>
+  </section>
+
+  <footer>
+    이 페이지는 DISC 이론을 바탕으로 한 자체 검사로, 공식 DISC 검사나 심리 평가를 대신하지 않습니다. 순위 점수는 개인 내 상대적 경향을 보여주므로 사람 간 점수를 우열로 비교하지 마세요. 궁합 지수도 소통과 대화를 돕기 위한 참고 수치입니다.
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var TYPES=["D","I","S","C"];
+var PROFILE={
+D:{name:"주도형",nick:"추진가",kw:"결단 · 속도 · 성과",
+ desc:"목표를 정하면 망설임 없이 밀어붙이는 성향. 결정을 빠르게 내리고 결과를 만드는 데 강하며, 도전적인 상황에서 오히려 에너지가 살아납니다.",
+ high:"중간선(35점) 위의 D는 주도권과 속도를 뜻합니다. 결론을 먼저 말하고, 장애물을 정면으로 다루며, 책임지는 자리를 피하지 않습니다.",
+ low:"중간선(35점)을 넘지 못한 D는 온화하고 합의 지향적인 면을 뜻합니다. 정면충돌을 피하고 강하게 밀어붙이기보다 동의를 구하는 편이라, 결정이 늦어질 수 있습니다.",
+ strengths:["빠른 의사결정과 추진력","어려운 상황에서도 방향을 잡음","솔직하고 분명한 표현"],
+ watch:["속도가 앞서면 주변 의견을 놓칠 수 있어요","단호한 말투가 압박으로 느껴질 수 있어요","세부 검토를 건너뛰기 쉬워요"],
+ talk:"결론부터 짧게 말하고 선택지를 2~3개로 좁혀 제시하세요. 세부 설명은 물어볼 때 해도 늦지 않습니다.",
+ stress:"스트레스를 받으면 더 강하게 밀어붙이거나 혼자 결정하려 합니다. 잠깐 멈추고 의견을 듣는 시간이 필요해요.",
+ role:"방향을 정하고 결정을 내리는 추진 담당",
+ motive:"도전과 성과, 주도권을 가지는 것",
+ decision:"결과와 효율을 기준으로 빠르게 결정합니다",
+ growth:"결정 전에 반대 의견을 한 번은 끝까지 들어보는 연습이 추진력을 더 단단하게 만듭니다."},
+I:{name:"사교형",nick:"에너지 메이커",kw:"표현 · 설득 · 분위기",
+ desc:"사람들과 어울리며 아이디어를 키우는 성향. 표현이 풍부하고 설득력이 있어 팀에 활력을 불어넣고, 새로운 시도에 앞장섭니다.",
+ high:"중간선(35점) 위의 I는 표현력과 영향력을 뜻합니다. 사람을 모으고 분위기를 만들며, 말과 열정으로 다른 사람을 움직입니다.",
+ low:"중간선(35점)을 넘지 못한 I는 차분하고 내향적인 면을 뜻합니다. 주목받는 자리보다 조용히 일하는 쪽이 편하고, 감정 표현이 절제되어 있어 속을 알기 어려울 수 있습니다.",
+ strengths:["분위기를 살리고 사람을 모음","아이디어와 표현력이 풍부함","변화에 유연하고 낙관적"],
+ watch:["마무리와 세부 관리가 약해질 수 있어요","인정에 민감해 피드백을 크게 받을 수 있어요","집중이 분산되기 쉬워요"],
+ talk:"인정과 공감을 먼저 건네고 큰 그림과 재미를 함께 이야기하세요. 마감과 체크리스트는 가볍게 상기시켜 주면 좋습니다.",
+ stress:"스트레스를 받으면 말로 풀거나 사람을 만나 기분을 전환하려 합니다. 혼자 두기보다 들어주는 게 도움이 돼요.",
+ role:"분위기를 살리고 설득·발표를 맡는 에너지 담당",
+ motive:"인정과 주목, 즐거운 영향력",
+ decision:"사람들의 반응과 가능성을 보고 결정합니다",
+ growth:"시작한 일을 체크리스트로 마무리하는 습관이 아이디어의 가치를 끝까지 지켜줍니다."},
+S:{name:"안정형",nick:"조율자",kw:"협력 · 인내 · 신뢰",
+ desc:"차분하고 꾸준하게 팀을 받쳐주는 성향. 다른 사람의 입장을 잘 헤아리고 갈등을 부드럽게 조율하며, 맡은 일을 끝까지 해냅니다.",
+ high:"중간선(35점) 위의 S는 꾸준함과 협력을 뜻합니다. 급격한 변화보다 안정적인 흐름을 선호하고, 팀의 신뢰를 지키는 역할을 합니다.",
+ low:"중간선(35점)을 넘지 못한 S는 속도와 변화를 즐기는 면을 뜻합니다. 반복과 정체를 답답해하고 새로운 자극을 찾아 움직이며, 인내가 필요한 구간에서 조급해질 수 있습니다.",
+ strengths:["꾸준함과 책임감","공감 능력과 조율력","팀의 안정을 지키는 신뢰감"],
+ watch:["갑작스러운 변화에 적응 시간이 필요해요","자기 의견을 뒤로 미루기 쉬워요","갈등을 피하다 쌓아둘 수 있어요"],
+ talk:"갑작스러운 변경은 이유와 일정을 미리 알려주세요. 의견을 물을 때는 충분한 시간을 주고 감사를 자주 표현하면 좋습니다.",
+ stress:"스트레스를 받으면 조용히 참으며 익숙한 루틴으로 돌아갑니다. 괜찮은지 먼저 물어봐 주는 게 중요해요.",
+ role:"팀원을 챙기고 갈등을 조율하는 안정 담당",
+ motive:"안정과 소속감, 감사받는 것",
+ decision:"모두에게 무리가 없는지 살피고 결정합니다",
+ growth:"불편한 점을 작게라도 일찍 말하는 연습이 쌓인 피로를 막아줍니다."},
+C:{name:"신중형",nick:"분석가",kw:"분석 · 정확 · 품질",
+ desc:"근거와 논리로 꼼꼼히 따지는 성향. 실수를 줄이고 품질을 높이는 데 강하며, 전문성을 쌓아가는 과정에서 만족을 느낍니다.",
+ high:"중간선(35점) 위의 C는 정확함과 기준을 뜻합니다. 근거를 확인하고 절차를 지키며, 완성도를 높이는 데 에너지를 씁니다.",
+ low:"중간선(35점)을 넘지 못한 C는 유연하고 즉흥적인 면을 뜻합니다. 세부 규칙에 얽매이기보다 큰 흐름을 보고 움직이며, 꼼꼼한 검증이 필요한 구간을 건너뛰기 쉽습니다.",
+ strengths:["정확함과 꼼꼼한 검증","논리적인 분석과 판단","기준과 원칙을 지키는 일관성"],
+ watch:["완벽을 추구하다 결정이 늦어질 수 있어요","지적이 비판으로 느껴질 수 있어요","감정 표현이 적어 오해받기 쉬워요"],
+ talk:"근거와 자료를 함께 제시하고 검토할 시간을 주세요. 즉답을 요구하기보다 질문을 미리 공유하면 좋은 답이 나옵니다.",
+ stress:"스트레스를 받으면 혼자 파고들며 분석에 몰두합니다. 재촉하기보다 정리할 시간을 주는 게 좋아요.",
+ role:"검증과 분석으로 품질을 지키는 품질 담당",
+ motive:"전문성과 올바른 방식, 성장",
+ decision:"근거와 리스크를 따져 결정합니다",
+ growth:"80% 준비됐을 때 작게 실행해보는 연습이 분석의 가치를 결과로 바꿔줍니다."}
+};
+var PATTERNS={
+D:["감독자형","목표를 정하고 사람과 일을 지휘해 결과를 만드는 데 집중합니다. 결정이 빠르고 책임지는 자리를 피하지 않습니다."],
+DI:["결과지향형","추진력이 먼저고 사교성이 뒤를 받칩니다. 성과를 향해 사람들을 끌어모아 빠르게 판을 키웁니다."],
+DIS:["관계중심적 지도자형","추진·활력·배려가 함께 있어 성과와 팀 분위기를 모두 챙깁니다. 세부 검증은 의식적으로 보완할 부분입니다."],
+DIC:["대법관형","결단과 설득, 분석이 함께 작동합니다. 방향을 정하고 근거로 판단을 내리지만 팀의 적응 속도를 살펴야 합니다."],
+DS:["성취자형","결단력과 꾸준함을 함께 갖췄습니다. 한번 정한 목표는 흔들리지 않고 끝까지 밀고 갑니다."],
+DSI:["업무중심적 지도자형","결단과 꾸준함 위에 친화력이 얹혔습니다. 팀을 안정적으로 전진시키되 꼼꼼한 검증은 챙겨야 합니다."],
+DSC:["전문가형","추진·꾸준함·정확함이 모였습니다. 실행과 마무리가 강하지만 표현과 홍보는 의식적으로 챙길 부분입니다."],
+DC:["개척자형","빠른 결정과 꼼꼼한 검증이 함께 있습니다. 새 길을 열면서도 근거를 놓치지 않으려 합니다."],
+DCI:["대중강사형","결단과 분석에 설득력이 더해졌습니다. 근거를 들어 방향을 제시하고 사람들을 움직입니다."],
+DCS:["마이스터형","추진·정확함·꾸준함의 조합입니다. 기준을 지키며 완성도 높은 성과를 내는 장인형입니다."],
+I:["분위기 메이커형","사람들 앞에서 에너지가 살아나고 표현으로 영향력을 만듭니다. 분위기와 인정을 먹고 자랍니다."],
+ID:["설득자형","사람과 분위기가 먼저고 추진력이 뒤를 받칩니다. 관계를 열어놓고 필요할 때 강하게 설득합니다."],
+IDS:["정치가형","활력과 추진, 배려가 함께 있어 사람을 모아 움직이게 합니다. 마무리의 꼼꼼함이 숙제입니다."],
+IDC:["지도자형","표현·추진·분석이 함께 작동합니다. 비전을 이야기하고 근거를 갖춰 사람들을 이끕니다."],
+IS:["격려자형","밝은 에너지와 배려가 함께 있어 사람들이 편하게 모입니다. 응원과 격려로 팀을 살립니다."],
+ISD:["헌신자형","친근함과 배려 위에 결단력이 얹혔습니다. 사람들을 위해 헌신하며 필요할 때는 단호해집니다."],
+ISC:["코치형","활력·배려·정확함이 모였습니다. 사람들을 챙기며 성장하도록 돕지만 강한 결단은 미루기 쉽습니다."],
+IC:["대인협상가형","표현력과 분석력을 오갑니다. 상대의 입장을 읽고 근거를 갖춰 협상하는 데 강합니다."],
+ICD:["업무협상가형","아이디어와 근거, 추진력이 함께 작동합니다. 일의 조건을 조율해 성과로 연결합니다."],
+ICS:["조정자형","표현·분석·배려의 조합입니다. 서로 다른 입장을 정리해 접점을 만드는 데 강합니다."],
+S:["팀플레이어형","차분하고 꾸준하게 팀의 중심을 지킵니다. 신뢰와 안정이 가장 큰 무기입니다."],
+SD:["전문적 성취자형","차분한 조율이 먼저지만 필요할 때는 단호하게 이끕니다. 신뢰 위에 선 성취가 특징입니다."],
+SDI:["디자이너형","안정감이 먼저고 결단과 활력이 뒤를 받칩니다. 사람들을 배려하며 새로운 모양을 만들어갑니다."],
+SDC:["수사관형","꾸준함·결단·정확함이 모였습니다. 차분히 파고들어 사실과 원인을 밝혀내는 데 강합니다."],
+SI:["조언자형","안정감이 먼저고 친화력이 뒤를 받칩니다. 조용히 신뢰를 쌓고 곁에서 조언합니다."],
+SID:["평화적 리더형","조율이 먼저고 친화력과 추진력이 뒤를 받칩니다. 사람들을 안심시키며 앞으로 나아갑니다."],
+SIC:["상담자형","배려·표현·분석이 함께 있습니다. 이야기를 듣고 정리해 마음을 풀어주는 데 강합니다."],
+SC:["관리자형","꾸준함과 꼼꼼함이 만나 실수가 적습니다. 맡은 일을 완성도 높게 관리하고 마무리합니다."],
+SCD:["전략가형","꾸준함과 정확함 위에 결단력이 얹혔습니다. 차분히 판을 읽고 방향을 정합니다."],
+SCI:["평화중재자형","안정·분석·친화력의 조합입니다. 갈등을 부드럽게 풀고 모두가 납득할 접점을 찾습니다."],
+C:["논리적 사고형","근거와 정확함을 파고드는 데서 만족을 얻습니다. 기준이 분명할수록 강해지는 유형입니다."],
+CD:["설계자형","분석이 먼저고 결단이 뒤를 받칩니다. 충분히 따진 뒤 구조를 설계하고 과감히 실행합니다."],
+CDI:["프로듀서형","정확함이 먼저고 결단과 설득이 뒤를 받칩니다. 근거 있는 기획으로 판을 만들어냅니다."],
+CDS:["심사숙고형","분석·결단·꾸준함이 모였습니다. 깊이 따지고 오래 버티며 완성도를 지킵니다."],
+CI:["평론가형","정확함이 먼저지만 전달 방식은 부드럽고 설득력 있습니다. 근거를 사람의 언어로 바꿉니다."],
+CID:["작가형","근거와 표현, 추진력이 함께 작동합니다. 생각을 정리해 글로 설득하는 데 강합니다."],
+CIS:["중재자형","분석이 먼저지만 전달은 부드럽습니다. 사실과 감정을 함께 살펴 중재합니다."],
+CS:["원칙중심형","기준과 배려가 함께 있습니다. 정확하면서도 사람을 챙겨 오래 신뢰받습니다."],
+CSD:["국난극복형","정확함·안정감·결단력의 조합입니다. 위기에서 리스크를 관리하며 팀을 지킵니다."],
+CSI:["교수형","분석·배려·표현이 함께 있습니다. 아는 것을 차근차근 가르치고 나누는 데 강합니다."]
+};
+var PATTERN_ORDER=["D","DI","DIS","DIC","DS","DSI","DSC","DC","DCI","DCS","I","ID","IDS","IDC","IS","ISD","ISC","IC","ICD","ICS","S","SD","SDI","SDC","SI","SID","SIC","SC","SCD","SCI","C","CD","CDI","CDS","CI","CID","CIS","CS","CSD","CSI"];
+var PAIR={
+"D-D":{base:62,verdict:"속도는 최고, 주도권 조율이 관건",good:"둘 다 결단이 빨라 일이 늘어지지 않습니다. 목표가 같을 때 추진력은 팀 최고 수준이에요.",friction:"의견이 갈리면 둘 다 물러서지 않아 주도권 싸움이 되기 쉽고, 세부 검토가 빠질 수 있습니다.",tip:"결정권자를 사안별로 미리 나눠두세요. “이건 네 결정, 저건 내 결정”이 정해지면 최고의 속도가 납니다."},
+"D-I":{base:85,verdict:"추진과 에너지의 황금 조합",good:"D가 방향을 잡고 I가 사람을 모아 분위기를 만들면 시작도 빠르고 동력도 강합니다.",friction:"둘 다 속도를 좋아해 마무리의 꼼꼼함이 약해질 수 있고, D의 직설이 I에게 상처가 될 수 있습니다.",tip:"체크리스트와 마감 점검을 습관으로 만들고, D는 인정 한마디를, I는 결론 요약을 챙기면 완벽합니다."},
+"D-S":{base:72,verdict:"속도 차이가 만드는 보완 조합",good:"D의 추진력을 S의 꾸준함이 받쳐줘서 시작부터 끝까지 흔들리지 않는 조합입니다.",friction:"D의 빠른 변경과 직설적인 말투가 S에게 부담이 될 수 있고, D는 S의 신중함을 답답해할 수 있습니다.",tip:"변경 사항은 이유와 함께 미리 공유하고, D는 속도를 한 박자 늦추고 S는 의견을 조금 더 일찍 말해보세요."},
+"D-C":{base:78,verdict:"결단과 검증, 서로의 빈틈을 메우는 조합",good:"D가 빠르게 결정하고 C가 리스크를 검증하면 속도와 품질을 모두 잡을 수 있습니다.",friction:"D는 C의 검토를 느리다고 느끼고, C는 D의 결정을 성급하다고 느낄 수 있습니다.",tip:"검토 마감 시간을 미리 합의하세요. 언제까지 검토하고 언제 결정할지가 정해지면 서로 존중하게 됩니다."},
+"I-I":{base:80,verdict:"에너지 폭발, 마무리가 숙제",good:"함께 있으면 분위기가 살아나고 아이디어가 끊이지 않습니다. 사람을 모으고 판을 키우는 데 강한 조합이에요.",friction:"즐거움에 집중하다 마감과 세부 관리가 밀릴 수 있고, 둘 다 주목받고 싶어 경쟁이 생길 수 있습니다.",tip:"역할을 나눠 한 명은 진행, 한 명은 기록·마감을 맡아보세요."},
+"I-S":{base:88,verdict:"활력과 안정의 편안한 조합",good:"I의 밝은 에너지를 S가 차분히 받아줘서 관계가 편안하고 오래갑니다.",friction:"I의 즉흥적인 변경이 S에게 피로가 될 수 있고, S가 속마음을 말하지 않아 I가 눈치채지 못할 수 있습니다.",tip:"I는 일정 변경을 미리 알리고, S는 불편한 점을 작게라도 표현해보세요."},
+"I-C":{base:66,verdict:"표현과 신중함, 오해를 줄이면 강해지는 조합",good:"I의 아이디어와 표현력에 C의 분석이 더해지면 설득력 있는 결과물이 나옵니다.",friction:"I는 C를 딱딱하다고, C는 I를 가볍다고 느낄 수 있습니다. 말의 속도와 방식 차이가 오해를 만들기 쉬워요.",tip:"I는 근거를 한 줄이라도 덧붙이고, C는 지적 전에 좋은 점을 먼저 말해보세요."},
+"S-S":{base:84,verdict:"편안하고 신뢰 깊은 조합",good:"서로를 배려하고 꾸준해서 갈등이 적고 신뢰가 깊습니다.",friction:"둘 다 변화를 피하고 의견을 미루면 결정이 늦어지고, 불만이 쌓여도 말하지 않을 수 있습니다.",tip:"결정 기한을 정해두고, 작은 불편도 그때그때 말하는 연습을 해보세요."},
+"S-C":{base:90,verdict:"안정과 꼼꼼함의 완성형 조합",good:"꾸준함과 정확함이 만나 실수가 적고 완성도가 높습니다. 서로의 속도를 존중해 관계도 편안합니다.",friction:"둘 다 신중해서 시작과 결정이 늦어질 수 있고, 새로운 시도를 망설일 수 있습니다.",tip:"“일단 작게 시작하기”를 규칙으로 정해보세요."},
+"C-C":{base:76,verdict:"정확함은 최고, 결정 속도가 관건",good:"근거와 논리로 대화가 통하고 품질이 높습니다. 전문성을 서로 인정하는 단단한 조합이에요.",friction:"분석이 길어져 결정이 늦어지고, 서로의 지적이 비판으로 느껴질 수 있습니다.",tip:"검토 범위를 미리 정하고 결정 기한을 합의하세요."}
+};
+/* 행동유형평가서 15문항 — 열 순서 (가)=D (나)=I (다)=S (라)=C, 화면에는 요인을 표시하지 않음 */
+var BLOCKS=[
+{q:"내 성격은…",o:{D:"명령적이고 주도적이다",I:"사교적이며 감정 표현을 잘한다",S:"태평스럽고 느리다",C:"진지하고 세심하며 상식적이다"}},
+{q:"나는 …에 둘러싸인 환경을 좋아한다",o:{D:"개인적 성취와 보상 및 목표지향적",I:"사람을 좋아하는",S:"그림, 편지와 내 물건들",C:"질서, 기능 조직"}},
+{q:"내 성격 스타일은 …한 경향이 있다",o:{D:"결과를 중시",I:"사람을 중시",S:"과정과 팀을 중시",C:"세부사항을 중시"}},
+{q:"다른 이에 대한 내 태도는…",o:{D:"시원시원하다",I:"친절하고 싹싹하다",S:"착실하고 자제력 있다",C:"차갑고 객관적이다"}},
+{q:"다른 사람의 말을 들을 때…",o:{D:"종종 참을성이 없다",I:"주의가 산만하다",S:"기꺼이 주의를 기울여 듣는다",C:"사실에 초점을 맞추고 분석한다"}},
+{q:"다른 사람과 …에 대해 이야기하는 것을 좋아한다",o:{D:"내 업적",I:"나 자신과 다른 사람들",S:"가족과 친구",C:"사건, 정보 조직"}},
+{q:"나는 타인에게 …한 경향이 있다",o:{D:"사람들에게 지시하는",I:"사람들에게 영향을 미치는",S:"잘 용납하는",C:"가치와 질로 평가하는"}},
+{q:"축구팀에 들어가면 나의 포지션은…",o:{D:"최전방 공격수",I:"공격형 수비수",S:"수비형 공격수",C:"최종 수비수"}},
+{q:"나에게 시간은…",o:{D:"항상 바빠하는",I:"교제에 많은 시간을 사용하는",S:"시간을 중시하지만 그리 부담이 없는",C:"시간의 중요성을 알고 시간 활용을 잘하는"}},
+{q:"내가 교통표지판을 만든다면…",o:{D:"난폭운전! 죽음을 부릅니다",I:"웃는엄마 밝은아빠 알고보니 양보운전",S:"조금씩 양보하면 좁은 길도 넓어진다",C:"너와내가 지킨 질서 나라안녕 국가번영"}},
+{q:"평소 내 목소리는…",o:{D:"감정적, 지시적 힘있고 짧고 높은 톤",I:"감정적, 열정적 가늘고 높은 톤",S:"감정이 적게 개입되고 굵고 낮은 톤",C:"냉정하고 감정을 억제하고 가늘고 낮은 톤"}},
+{q:"내 제스처는 대부분…",o:{D:"강하고 민첩하다",I:"개방적이고 친절하다",S:"경직되어 있고 느리다",C:"계산되고 신중하다"}},
+{q:"나는 …스타일의 옷을 좋아한다",o:{D:"정장",I:"멋을 내는 캐주얼",S:"실용적이고 편리함을 추구",C:"검소하고 소탈하며 깔끔함"}},
+{q:"나의 전체적인 태도는 …으로 묘사될 수 있다",o:{D:"권위적",I:"매력적인 사교적, 외향적",S:"수용적 또는 개방적",C:"평가적이거나 말이 없는"}},
+{q:"내 삶의 페이스는",o:{D:"빠르다",I:"열광적이다",S:"안정되어 있다",C:"조절되어 있다"}}
+];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(n){return (n>0?"+":"")+n}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2800)}
+function copyText(text,msg){
+  function done(){toast(msg||"복사했어요. 단톡방에 붙여넣어 공유하세요.")}
+  function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("복사에 실패했어요. 코드를 직접 선택해 복사해주세요.")}document.body.removeChild(ta)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback)}else fallback();
+}
+function colorVar(t){return "var(--"+t.toLowerCase()+")"}
+function bgVar(t){return "var(--"+t.toLowerCase()+"-bg)"}
+function sortedTypes(scores){return TYPES.slice().sort(function(a,b){return scores[b]-scores[a]||TYPES.indexOf(a)-TYPES.indexOf(b)})}
+function patternOf(totals){return sortedTypes(totals).filter(function(t){return totals[t]>35}).join("")}
+function patternLabel(pattern){return pattern?pattern.split("").join("/"):"균형"}
+function patternInfo(pattern){
+  if(pattern.length===4)return {name:"균형형 (네 요인 모두 35점 초과)",
+    essence:"네 요인이 모두 중간선(35점) 위에 있어 상황에 따라 다른 모습을 꺼내 씁니다. 40개 프로파일 표는 3요인 조합까지라, 가장 높은 세 요인인 "+patternLabel(pattern.slice(0,3))+" "+PATTERNS[pattern.slice(0,3)][0]+"을(를) 가장 가까운 프로파일로 함께 참고하세요."};
+  var p=PATTERNS[pattern];
+  if(p)return {name:p[0],essence:p[1]};
+  return {name:"균형형",essence:"네 요인이 중간선 근처에 모여 있어 한 가지 색으로 규정하기보다 상황 전환형으로 읽어야 합니다."};
+}
+function makeProfile(name,totals,source){
+  var clean={},net={},centered={};
+  TYPES.forEach(function(t){clean[t]=+totals[t];net[t]=clean[t]-35;centered[t]=clean[t]-37.5});
+  var pattern=patternOf(clean);
+  return {name:name,totals:clean,net:net,centered:centered,pattern:pattern,
+    primary:pattern?pattern[0]:sortedTypes(clean)[0],source:source};
+}
+function intensity(total){
+  if(total>=50)return "매우 강함";
+  if(total>=45)return "강함";
+  if(total>=40)return "뚜렷함";
+  if(total>35)return "중간선 바로 위";
+  if(total===35)return "중간선상";
+  if(total>=32)return "중간선 바로 아래";
+  if(total>=28)return "낮음";
+  if(total>=23)return "뚜렷이 낮음";
+  return "매우 낮음";
+}
+function shapeLabel(m){
+  if(m.pattern.length===1)return "집중형 — 한 요인만 중간선(35점)을 넘은 프로파일";
+  if(m.pattern.length===2){
+    var gap=m.totals[m.pattern[0]]-m.totals[m.pattern[1]];
+    return gap<=2?"이중 균형형 — 두 요인이 거의 같은 점수로 함께 작동하는 프로파일":"이중형 — 앞선 요인이 방향을 잡고 두 번째 요인이 방식을 만드는 프로파일";
+  }
+  if(m.pattern.length===3)return "다면형 — 세 요인이 중간선 위에 있어 상황에 따라 꺼내 쓰는 프로파일";
+  return "균형형 — 네 요인 모두 중간선 위에 있는 프로파일";
+}
+function axesText(totals){
+  var pace=(totals.D+totals.I)-(totals.S+totals.C), focus=(totals.I+totals.S)-(totals.D+totals.C);
+  var p=pace>=14?"빠른 속도":pace<=-14?"신중한 속도":"속도 균형";
+  var f=focus>=14?"사람 중심":focus<=-14?"과제 중심":"사람·과제 균형";
+  return {pace:pace,focus:focus,label:p+" · "+f,
+    text:"속도 축(D+I vs S+C) 총점 차이는 "+fmt(Math.round(pace*10)/10)+"점으로 "+p+"에 가깝고, 초점 축(I+S vs D+C) 차이는 "+fmt(Math.round(focus*10)/10)+"점으로 "+f+"에 가깝습니다."};
+}
+function totalsBarsHTML(totals,big){
+  return TYPES.map(function(t){
+    var v=totals[t], pct=Math.max(0,Math.min(100,(v-10)/50*100));
+    var label=big?('<span style="color:'+colorVar(t)+'">'+t+" "+PROFILE[t].name+"</span>"):('<span style="color:'+colorVar(t)+'">'+t+"</span>");
+    var shown=(Math.round(v*10)/10).toString().replace(/\.0$/,"");
+    return '<div class="net-bar'+(big?" big":"")+'">'+label+
+      '<span class="track"><span class="fill" style="left:0;width:'+pct+"%;background:"+colorVar(t)+'"></span></span>'+
+      '<span class="v">'+shown+"점</span></div>";
+  }).join("");
+}
+/* ---------- 검사 ---------- */
+var answers=BLOCKS.map(function(){return []}); /* 문항별 순위: [4점 요인, 3점, 2점, 1점] */
+var cur=0, myResult=null;
+function completedCount(){return answers.filter(function(a){return a.length===4}).length}
+function renderBlock(){
+  var b=BLOCKS[cur], a=answers[cur], done=completedCount();
+  var rankNames=["가장 닮음","두 번째로 닮음","세 번째로 닮음","가장 안 닮음"];
+  $("qCount").textContent=(cur+1)+" / "+BLOCKS.length+"문항";
+  $("qLeft").textContent=done===BLOCKS.length?"모두 답했어요":(BLOCKS.length-done)+"문항 남음";
+  $("progressBar").style.width=(done/BLOCKS.length*100)+"%";
+  $("qText").textContent=(cur+1)+". "+b.q;
+  $("pickStatus").innerHTML=[0,1,2,3].map(function(i){
+    var t=a[i];
+    return '<span class="'+(t?"done":"")+'">'+(4-i)+"점 · "+rankNames[i]+": "+(t?esc(b.o[t]):"아직 선택 안 함")+"</span>";
+  }).join("");
+  $("options").innerHTML=TYPES.map(function(t){
+    var idx=a.indexOf(t), ranked=idx>=0;
+    var badge=ranked?((4-idx)+"<small>점</small>"):"순위<small>정하기</small>";
+    return '<button type="button" class="choice'+(ranked?" ranked":"")+'" data-type="'+t+'" aria-pressed="'+ranked+'" aria-label="'+esc(b.o[t])+(ranked?", "+(4-idx)+"점":"")+'">'+
+      '<span class="rank-badge" aria-hidden="true">'+badge+"</span>"+
+      '<span class="ctext">'+esc(b.o[t])+"</span></button>";
+  }).join("");
+  Array.prototype.forEach.call($("options").querySelectorAll(".choice"),function(btn){
+    btn.addEventListener("click",function(){
+      var t=btn.getAttribute("data-type"), idx=a.indexOf(t);
+      if(idx>=0)a.splice(idx,1);else if(a.length<4)a.push(t);
+      renderBlock();
+    });
+  });
+  $("prevBtn").disabled=cur===0;
+  $("nextBtn").disabled=a.length!==4;
+  $("nextBtn").textContent=cur===BLOCKS.length-1?"결과 보기":"다음 문항 →";
+}
+$("prevBtn").addEventListener("click",function(){if(cur>0){cur--;renderBlock()}});
+$("nextBtn").addEventListener("click",function(){
+  if(cur<BLOCKS.length-1){cur++;renderBlock();return}
+  if(completedCount()===BLOCKS.length){finishTest()}
+  else{
+    cur=answers.findIndex(function(a){return a.length!==4});
+    renderBlock();toast("아직 순위를 다 매기지 않은 문항이 있어요.");
+  }
+});
+$("restartBtn").addEventListener("click",function(){
+  answers=BLOCKS.map(function(){return []});cur=0;myResult=null;
+  $("result").style.display="none";renderBlock();
+  $("testCard").scrollIntoView({behavior:"smooth"});
+});
+function finishTest(){
+  var totals={D:0,I:0,S:0,C:0};
+  answers.forEach(function(a){a.forEach(function(t,i){totals[t]+=4-i})});
+  var name=($("myName").value.trim()||"나").slice(0,12);
+  myResult=makeProfile(name,totals,"검사 결과");
+  renderResult();
+  $("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function codeOf(m){
+  return m.name+":"+TYPES.map(function(t){return t+m.totals[t]}).join(",");
+}
+function graphSVG(m){
+  var W=600,H=384,top=34,bottom=312,left=64,right=552;
+  var xs={D:126,I:248,S:370,C:492};
+  function y(v){return bottom-(v-10)/50*(bottom-top)}
+  var grid="";
+  for(var v=60;v>=10;v-=5){
+    var isMid=v===35;
+    grid+='<line x1="'+left+'" x2="'+right+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(isMid?"var(--ink)":"var(--line)")+'" stroke-width="'+(isMid?2.2:1)+'"'+(isMid?' stroke-dasharray="8 5"':"")+'/>'+
+      '<text x="'+(left-8)+'" y="'+(y(v)+5)+'" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="700">'+v+"</text>";
+  }
+  var cols=TYPES.map(function(t){
+    return '<line x1="'+xs[t]+'" x2="'+xs[t]+'" y1="'+top+'" y2="'+bottom+'" stroke="var(--line)" stroke-width="1"/>';
+  }).join("");
+  var pts=TYPES.map(function(t){return xs[t]+","+y(m.totals[t]).toFixed(1)}).join(" ");
+  var dots=TYPES.map(function(t){
+    var v=m.totals[t], ly=v>=54?y(v)+26:y(v)-16;
+    return '<circle cx="'+xs[t]+'" cy="'+y(v).toFixed(1)+'" r="7" fill="'+colorVar(t)+'" stroke="var(--surface2)" stroke-width="2.5"/>'+
+      '<text x="'+xs[t]+'" y="'+ly+'" text-anchor="middle" font-size="21" font-weight="800" fill="var(--ink)">'+v+"</text>";
+  }).join("");
+  var labels=TYPES.map(function(t){
+    return '<text x="'+xs[t]+'" y="344" text-anchor="middle" font-size="27" font-weight="800" fill="'+colorVar(t)+'">'+t+"</text>"+
+      '<text x="'+xs[t]+'" y="366" text-anchor="middle" font-size="15" fill="var(--muted)">'+PROFILE[t].name+"</text>";
+  }).join("");
+  return '<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="행동유형평가서 프로파일 그래프, 중간선 35점">'+
+    grid+cols+
+    '<rect x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'" fill="none" stroke="var(--muted)" stroke-width="1.5"/>'+
+    '<text x="'+(right-6)+'" y="'+(y(35)-9)+'" text-anchor="end" font-size="15" font-weight="800" fill="var(--muted)">중간선 35</text>'+
+    '<polyline points="'+pts+'" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>'+
+    dots+labels+"</svg>";
+}
+function profileReading(m){
+  var order=sortedTypes(m.totals), lines=[];
+  var included=order.filter(function(t){return m.totals[t]>35});
+  var excluded=order.filter(function(t){return m.totals[t]<=35});
+  lines.push("중간선(35점)을 넘은 요인은 "+included.map(function(t){return t+" "+m.totals[t]+"점"}).join(", ")+"입니다. 이 순서 그대로 조합한 것이 프로파일입니다.");
+  var gap=m.totals[order[0]]-m.totals[order[3]];
+  if(gap>=18)lines.push("가장 높은 요인과 가장 낮은 요인의 차이가 "+gap+"점으로 커서, 성향의 대비가 뚜렷한 프로파일입니다.");
+  else if(gap>=10)lines.push("가장 높은 요인과 가장 낮은 요인의 차이는 "+gap+"점으로, 앞서는 요인이 비교적 분명합니다.");
+  else lines.push("가장 높은 요인과 가장 낮은 요인의 차이가 "+gap+"점으로 작아, 네 요인이 고르게 나타나는 편입니다. 상황에 따라 다른 모습이 나올 수 있어요.");
+  var nearIn=included.filter(function(t){return m.totals[t]<=37});
+  var nearOut=excluded.filter(function(t){return m.totals[t]>=34});
+  if(nearIn.length)lines.push(nearIn.join(", ")+"은(는) 36~37점으로 중간선 바로 위라 경계에 있는 요인입니다. 날이나 상황에 따라 프로파일에 포함됐다 빠졌다 할 수 있어요.");
+  if(nearOut.length)lines.push(nearOut.join(", ")+"은(는) 34~35점으로 중간선 바로 아래입니다. 조금만 달라져도 프로파일에 들어갈 수 있는 경계 요인으로 함께 읽어주세요.");
+  var ties=[];
+  for(var i=0;i<3;i++)if(m.totals[order[i]]===m.totals[order[i+1]])ties.push(order[i]+"·"+order[i+1]+" 동점("+m.totals[order[i]]+"점)");
+  if(ties.length)lines.push(ties.join(", ")+"이라 순서는 D-I-S-C 순으로 정했습니다. 동점 요인은 같은 힘으로 함께 작동한다고 읽으면 됩니다.");
+  if(included.length===4)lines.push("네 요인이 모두 35점을 넘었습니다. 40개 프로파일 표는 3요인 조합까지라 가장 높은 세 요인의 프로파일을 가장 가까운 유형으로 제시합니다.");
+  return lines;
+}
+function renderResult(){
+  var m=myResult, info=patternInfo(m.pattern), prof=PROFILE[m.primary];
+  var order=sortedTypes(m.totals);
+  var included=order.filter(function(t){return m.totals[t]>35});
+  var excluded=order.filter(function(t){return m.totals[t]<=35});
+  var ax=axesText(m.totals), label=patternLabel(m.pattern);
+  var derive=order.map(function(t,idx){
+    var isIn=m.totals[t]>35;
+    var chip='<span class="chip'+(isIn?"":" out")+'"><span style="color:'+colorVar(t)+'">'+t+"</span> "+m.totals[t]+"점<small>"+(isIn?"35점 초과 · 포함":"35점 이하 · 제외")+"</small></span>";
+    return (idx>0?'<span class="arrow">'+(m.totals[order[idx-1]]===m.totals[t]?"=":"›")+"</span>":"")+chip;
+  }).join("");
+  var tableRows=TYPES.map(function(t){
+    return '<tr class="'+(m.totals[t]>35?"in":"")+'"><td><span style="color:'+colorVar(t)+'">'+t+"</span> "+PROFILE[t].name+"</td>"+
+      "<td><strong>"+m.totals[t]+"점</strong></td>"+
+      '<td class="'+(m.totals[t]>35?"pos":"neg")+'">'+fmt(m.totals[t]-35)+"점</td>"+
+      "<td>"+(m.totals[t]>35?"프로파일에 포함":"제외")+"</td>"+
+      "<td>"+intensity(m.totals[t])+"</td></tr>";
+  }).join("");
+  var roleLines=included.map(function(t,idx){
+    var rank=["1순위","2순위","3순위","4순위"][idx];
+    return "<p><strong>"+rank+" "+t+" "+PROFILE[t].name+" ("+m.totals[t]+"점)</strong> — "+esc(PROFILE[t].high)+"</p>";
+  }).join("");
+  var lowLines=excluded.map(function(t){
+    return "<p><strong>"+t+" "+PROFILE[t].name+" ("+m.totals[t]+"점)</strong> — "+esc(PROFILE[t].low)+"</p>";
+  }).join("");
+  var strengths=[],watch=[];
+  included.forEach(function(t){strengths.push(PROFILE[t].strengths[0]);watch.push(PROFILE[t].watch[0])});
+  if(included.length<3&&prof.strengths[1])strengths.push(prof.strengths[1]);
+  excluded.forEach(function(t){watch.push(PROFILE[t].name+" 요인 보완 — "+PROFILE[t].watch[0])});
+  var tension=[];
+  if(included.indexOf("D")>=0&&included.indexOf("S")>=0)tension.push("속도를 내는 D와 안정을 지키는 S가 함께 중간선 위에 있어, 추진할 때와 멈출 때를 스스로 조율하는 긴장이 있습니다.");
+  if(included.indexOf("I")>=0&&included.indexOf("C")>=0)tension.push("표현하는 I와 검증하는 C가 함께 중간선 위에 있어, 아이디어를 펼치는 힘과 다듬는 힘이 번갈아 작동합니다.");
+  var badgeSize=label.length>=7?30:label.length>=5?40:label.length>=3?50:58;
+  var el=$("result");
+  el.innerHTML=
+    '<div class="result-top">'+
+      '<div class="big-badge" style="background:'+bgVar(m.primary)+';color:'+colorVar(m.primary)+';font-size:'+badgeSize+'px">'+label+"</div>"+
+      "<div><h3>"+esc(m.name)+"님은 "+label+" 프로파일 · "+esc(info.name)+"</h3>"+
+      '<p class="combo">'+esc(shapeLabel(m))+" · "+esc(ax.label)+"</p>"+
+      '<p class="desc">'+esc(info.essence)+"</p></div></div>"+
+    '<h4 class="subhead">프로파일 판정 과정</h4>'+
+    '<div class="derive"><span class="cut">네 요인 총점을 높은 순서로 놓고, 중간선 35점을 넘지 못한 요인은 제외합니다.</span>'+derive+
+      '<span class="verdict-line">→ '+label+" · "+esc(info.name)+"</span></div>"+
+    '<div class="table-wrap"><table class="score"><thead><tr><th>요인</th><th>총점</th><th>중간선 35와의 차이</th><th>판정</th><th>강도</th></tr></thead><tbody>'+tableRows+"</tbody></table></div>"+
+    '<p class="hint">요인별 총점은 15~60점, 네 요인 합계는 150점입니다. 15문항 모두에서 4점을 받으면 60점, 모두 1점을 받으면 15점이 됩니다.</p>'+
+    '<h4 class="subhead">프로파일 그래프</h4>'+
+    '<div class="graph-wrap">'+graphSVG(m)+
+      '<div class="legend"><span>세로축 10~60점</span><span>점선은 중간선 35점</span><span>중간선 위 요인이 프로파일을 이룹니다</span></div></div>'+
+    '<div class="mini" style="margin-bottom:14px"><h4>그래프 읽기</h4>'+
+      profileReading(m).map(function(x){return "<p>"+esc(x)+"</p>"}).join("")+"</div>"+
+    '<h4 class="subhead">프로파일 해설</h4>'+
+    '<div class="grid2">'+
+      '<div class="mini"><h4>중간선 위 요인의 역할</h4>'+roleLines+"</div>"+
+      '<div class="mini"><h4>낮은 요인의 의미</h4>'+(lowLines||"<p>중간선 아래 요인이 없습니다. 네 요인이 모두 프로파일에 포함된 균형형입니다.</p>")+"</div>"+
+    "</div>"+
+    '<div class="grid3">'+
+      '<div class="mini"><h4>강점</h4><ul>'+strengths.slice(0,4).map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul></div>"+
+      '<div class="mini"><h4>주의할 점</h4><ul>'+watch.slice(0,4).map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul></div>"+
+      '<div class="mini"><h4>동기와 결정 방식</h4><p>동기: '+esc(prof.motive)+"</p><p>결정: "+esc(prof.decision)+"</p><p>"+esc(ax.text)+"</p></div>"+
+    "</div>"+
+    '<div class="grid3">'+
+      '<div class="mini"><h4>이렇게 소통하면 좋아요</h4><p>'+esc(prof.talk)+"</p></div>"+
+      '<div class="mini"><h4>스트레스 신호</h4><p>'+esc(prof.stress)+"</p></div>"+
+      '<div class="mini"><h4>팀에서의 역할과 성장 포인트</h4><p>'+esc(prof.role)+"</p><p>"+esc(excluded.length?PROFILE[excluded[excluded.length-1]].growth:prof.growth)+"</p></div>"+
+    "</div>"+
+    (tension.length?'<div class="mini" style="margin-bottom:14px"><h4>프로파일 안의 긴장</h4>'+tension.map(function(x){return "<p>"+esc(x)+"</p>"}).join("")+"</div>":"")+
+    '<div class="code-box"><span class="lbl">내 결과 코드 — D·I·S·C 총점이 담겨 있어 프로파일 그래프까지 그대로 복원됩니다</span>'+
+      '<code id="myCode">'+esc(codeOf(m))+"</code>"+
+      '<button class="btn primary small" id="copyCodeBtn" type="button">코드 복사</button></div>'+
+    '<div class="btn-row">'+
+      '<button class="btn small" id="addMeBtn" type="button">내 결과를 멤버 궁합에 추가</button>'+
+      '<a class="btn small" href="#patterns">40개 프로파일 보기</a>'+
+      '<button class="btn ghost small" id="retakeBtn" type="button">다시 검사하기</button>'+
+    "</div>";
+  el.style.display="block";
+  $("copyCodeBtn").addEventListener("click",function(){
+    copyText("[DISC 결과] "+m.name+" · "+label+" "+info.name+" (D "+m.totals.D+" · I "+m.totals.I+" · S "+m.totals.S+" · C "+m.totals.C+")\n코드: "+codeOf(m));
+  });
+  $("addMeBtn").addEventListener("click",function(){
+    addMember(makeProfile(m.name,JSON.parse(JSON.stringify(m.totals)),"검사 결과"));
+    toast(m.name+"님을 멤버에 추가했어요.");
+    $("members").scrollIntoView({behavior:"smooth"});
+  });
+  $("retakeBtn").addEventListener("click",function(){$("restartBtn").click()});
+}
+/* ---------- 유형·프로파일 안내 ---------- */
+$("typeGrid").innerHTML=TYPES.map(function(t){
+  var p=PROFILE[t];
+  return '<article class="type-card"><div class="letter" style="color:'+colorVar(t)+'">'+t+"</div>"+
+    "<h3>"+p.name+" · "+p.nick+'</h3><p class="kw">'+p.kw+"</p><p>"+esc(p.desc)+"</p>"+
+    "<p><strong>높을 때</strong> "+esc(p.high)+"</p>"+
+    "<p><strong>낮을 때</strong> "+esc(p.low)+"</p>"+
+    '<p class="talk"><b style="color:'+colorVar(t)+'">이 성향과 대화할 때</b>'+esc(p.talk)+"</p></article>";
+}).join("");
+function allPatterns(){return PATTERN_ORDER.slice()}
+function patternDetailHTML(pattern){
+  var info=patternInfo(pattern);
+  var letters=pattern.split(""), excluded=TYPES.filter(function(t){return letters.indexOf(t)<0});
+  var orderText=letters.map(function(t,i){return (i+1)+"순위 "+t+" "+PROFILE[t].name}).join(" → ");
+  return "<p>"+esc(info.essence)+"</p>"+
+    "<p><strong>순서</strong> "+esc(orderText)+". 첫 요인이 방향을 잡고, 뒤 요인이 그 방향을 실행하는 방식을 만듭니다.</p>"+
+    "<p><strong>강점</strong> "+esc(letters.map(function(t){return PROFILE[t].strengths[0]}).join(" / "))+"</p>"+
+    "<p><strong>주의</strong> "+esc(PROFILE[letters[0]].watch[0])+"</p>"+
+    "<p><strong>낮은 요인</strong> "+esc(excluded.map(function(t){return t+" "+PROFILE[t].name}).join(", "))+"이(가) 중간선(35점) 아래라, 이 영역은 의식적으로 챙기거나 팀원의 강점으로 보완하면 좋습니다.</p>";
+}
+function renderPatterns(len){
+  var list=allPatterns().filter(function(p){return len===0||p.length===len});
+  $("patternGrid").innerHTML=list.map(function(pattern){
+    var info=patternInfo(pattern);
+    var lettersHTML=pattern.split("").map(function(t){return '<span style="color:'+colorVar(t)+'">'+t+"</span>"}).join('<span style="color:var(--muted)">/</span>');
+    return '<button type="button" class="pattern-card" aria-expanded="false">'+
+      '<span class="pletters">'+lettersHTML+'</span>'+
+      '<span class="pname" style="display:block">'+esc(info.name)+"</span>"+
+      '<span class="pess" style="display:block">'+esc(info.essence)+"</span>"+
+      '<span class="more">자세히 보기</span>'+
+      '<span class="pdetail">'+patternDetailHTML(pattern)+"</span></button>";
+  }).join("");
+  Array.prototype.forEach.call($("patternGrid").querySelectorAll(".pattern-card"),function(card){
+    card.addEventListener("click",function(){
+      var open=card.classList.toggle("open");
+      card.setAttribute("aria-expanded",open);
+      card.querySelector(".more").textContent=open?"접기":"자세히 보기";
+    });
+  });
+}
+renderPatterns(0);
+/* 수동 프로파일 선택지 — 평가서 표 순서대로 요인별 그룹 */
+(function(){
+  var html='<option value="DISC">균형형 · 네 요인 모두 35점 초과</option>';
+  TYPES.forEach(function(primary){
+    html+='<optgroup label="'+primary+" "+PROFILE[primary].name+' 계열">'+
+      PATTERN_ORDER.filter(function(p){return p[0]===primary}).map(function(p){
+        return '<option value="'+p+'">'+patternLabel(p)+" · "+esc(patternInfo(p).name)+"</option>";
+      }).join("")+"</optgroup>";
+  });
+  $("manualType").innerHTML=html;
+})();
+
+/* ---------- 멤버 ---------- */
+var members=[], activePair=null;
+function addMember(member){
+  var idx=members.findIndex(function(m){return m.name===member.name});
+  if(idx>=0)members[idx]=member;else members.push(member);
+  renderMembers();
+}
+function totalsFromNet(net){
+  var totals={},sum=0;
+  TYPES.forEach(function(t){
+    totals[t]=Math.max(15,Math.min(60,Math.round(37.5+net[t]*0.8)));
+    sum+=totals[t];
+  });
+  var top=sortedTypes(totals)[0];
+  totals[top]=Math.max(15,Math.min(60,totals[top]+(150-sum)));
+  return totals;
+}
+function parseCodes(text){
+  var found=[], rest=text, m;
+  /* 새 코드: 이름:D45,I38,S35,C32 (총점) */
+  var re=/([A-Za-z0-9가-힣_-]{1,12})\s*[:：]\s*((?:[DISC]\d{1,2}\s*,\s*){3}[DISC]\d{1,2})/gi;
+  while((m=re.exec(text))!==null){
+    var totals={},seen={},ok=true,gre=/([DISC])(\d{1,2})/gi,g;
+    while((g=gre.exec(m[2]))!==null){
+      var t=g[1].toUpperCase();
+      if(seen[t])ok=false;seen[t]=true;totals[t]=+g[2];
+      if(totals[t]<15||totals[t]>60)ok=false;
+    }
+    var sum=TYPES.reduce(function(a,t){return a+(totals[t]||0)},0);
+    if(ok&&Object.keys(seen).length===4&&sum>=140&&sum<=160){
+      found.push(makeProfile(m[1],totals,"검사 결과"));
+      rest=rest.replace(m[0]," ");
+    }
+  }
+  /* 이전 코드: 이름:D13-2,I9-4,S4-10,C2-12 (가장 닮음-가장 아님 횟수) → 총점으로 추정 변환 */
+  var reOld=/([A-Za-z0-9가-힣_-]{1,12})\s*[:：]\s*((?:[DISC]\d{1,2}-\d{1,2}\s*,?\s*){4})/gi;
+  while((m=reOld.exec(rest))!==null){
+    var net={},seen2={},ok2=true,gre2=/([DISC])(\d{1,2})-(\d{1,2})/gi,g2;
+    while((g2=gre2.exec(m[2]))!==null){
+      var t2=g2[1].toUpperCase();
+      if(seen2[t2])ok2=false;seen2[t2]=true;net[t2]=(+g2[2])-(+g2[3]);
+    }
+    if(ok2&&Object.keys(seen2).length===4){
+      found.push(makeProfile(m[1],totalsFromNet(net),"이전 코드 변환"));
+      rest=rest.replace(m[0]," ");
+    }
+  }
+  return found;
+}
+$("bulkAddBtn").addEventListener("click",function(){
+  var list=parseCodes($("bulkInput").value);
+  if(!list.length){toast("코드를 찾지 못했어요. 예: 웅기:D45,I38,S35,C32 형식인지 확인해주세요.");return}
+  list.forEach(addMember);
+  $("bulkInput").value="";
+  toast(list.length+"명을 추가했어요.");
+  $("memberArea").scrollIntoView({behavior:"smooth",block:"start"});
+});
+function profileForPattern(name,pattern){
+  if(pattern==="DISC")return makeProfile(name,{D:38,I:38,S:37,C:37},"프로파일만 입력");
+  var scores={1:[48,34,34,34],2:[46,40,32,32],3:[44,40,37,29]}[pattern.length];
+  var order=pattern.split("").concat(TYPES.filter(function(t){return pattern.indexOf(t)<0}));
+  var totals={};
+  order.forEach(function(t,i){totals[t]=scores[i]});
+  return makeProfile(name,totals,"프로파일만 입력");
+}
+$("manualAddBtn").addEventListener("click",function(){
+  var name=$("manualName").value.trim();
+  if(!name){toast("이름을 입력해주세요.");$("manualName").focus();return}
+  addMember(profileForPattern(name,$("manualType").value));
+  $("manualName").value="";
+  toast(name+"님을 추가했어요.");
+});
+$("exampleBtn").addEventListener("click",function(){
+  addMember(makeProfile("예시·결과지향",{D:48,I:40,S:32,C:30},"예시"));
+  addMember(makeProfile("예시·격려자",{D:32,I:47,S:39,C:32},"예시"));
+  addMember(makeProfile("예시·관리자",{D:28,I:34,S:46,C:42},"예시"));
+  addMember(makeProfile("예시·설계자",{D:42,I:30,S:34,C:44},"예시"));
+  toast("예시 멤버 4명을 넣었어요. 실제 코드로 바꿔보세요.");
+  $("memberArea").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("clearBtn").addEventListener("click",function(){
+  members=[];activePair=null;renderMembers();toast("멤버를 모두 지웠어요.");
+});
+function pairInfo(a,b){
+  var key=[a,b].sort(function(x,y){return TYPES.indexOf(x)-TYPES.indexOf(y)}).join("-");
+  return PAIR[key];
+}
+function pairAnalysis(a,b){
+  var info=pairInfo(a.primary,b.primary);
+  var dot=0,na=0,nb=0;
+  TYPES.forEach(function(t){dot+=a.centered[t]*b.centered[t];na+=a.centered[t]*a.centered[t];nb+=b.centered[t]*b.centered[t]});
+  var cos=(na&&nb)?dot/Math.sqrt(na*nb):0;
+  var shared=TYPES.filter(function(t){return a.totals[t]>35&&b.totals[t]>35});
+  var complement=TYPES.filter(function(t){return (a.totals[t]>35&&b.totals[t]<=35)||(b.totals[t]>35&&a.totals[t]<=35)});
+  var sharedLow=TYPES.filter(function(t){return a.totals[t]<=29&&b.totals[t]<=29});
+  var score=info.base*0.78+Math.max(0,cos)*8+shared.length*2+complement.length*2-sharedLow.length*3+6;
+  score=Math.max(52,Math.min(97,Math.round(score)));
+  return {info:info,score:score,cos:cos,shared:shared,complement:complement,sharedLow:sharedLow};
+}
+function allPairs(){
+  var out=[];
+  for(var i=0;i<members.length;i++)for(var j=i+1;j<members.length;j++){
+    var an=pairAnalysis(members[i],members[j]);
+    out.push({a:members[i],b:members[j],score:an.score,analysis:an});
+  }
+  return out.sort(function(x,y){return y.score-x.score});
+}
+function renderMembers(){
+  var area=$("memberArea");
+  if(!members.length){
+    area.innerHTML='<div class="empty"><strong>아직 멤버가 없어요</strong>검사를 마친 멤버의 결과 코드를 붙여넣거나, 예시 멤버로 먼저 둘러보세요.</div>';
+    $("team").style.display="none";return;
+  }
+  area.innerHTML='<div class="member-grid">'+members.map(function(m,idx){
+    var info=patternInfo(m.pattern);
+    return '<article class="member"><button class="del" type="button" data-del="'+idx+'" aria-label="'+esc(m.name)+' 삭제">✕</button>'+
+      '<div class="m-head"><div class="m-badge" style="background:'+bgVar(m.primary)+';color:'+colorVar(m.primary)+'">'+patternLabel(m.pattern)+"</div>"+
+      '<div><div class="m-name">'+esc(m.name)+'</div><div class="m-type">'+esc(info.name)+" · "+esc(m.source)+"</div></div></div>"+
+      '<div class="net-bars">'+totalsBarsHTML(m.totals,false)+"</div>"+
+      '<p class="hint" style="margin-top:10px">요인별 총점 (10~60점 축) · 가운데 선이 중간선 35점</p></article>';
+  }).join("")+"</div>";
+  Array.prototype.forEach.call(area.querySelectorAll("[data-del]"),function(btn){
+    btn.addEventListener("click",function(){
+      members.splice(+btn.getAttribute("data-del"),1);activePair=null;renderMembers();
+    });
+  });
+  renderTeam();
+}
+function traitList(list){return list.length?list.map(function(t){return t+" "+PROFILE[t].name}).join(", "):"없음"}
+function renderTeam(){
+  var team=$("team");
+  if(members.length<2){
+    team.style.display="block";
+    team.innerHTML='<div class="empty"><strong>한 명만 더 모이면 궁합 해설이 열려요</strong>다른 멤버의 결과 코드를 추가해주세요.</div>';
+    return;
+  }
+  var pairs=allPairs();
+  if(!activePair||!pairs.some(function(p){return p.a.name===activePair[0]&&p.b.name===activePair[1]})){
+    activePair=[pairs[0].a.name,pairs[0].b.name];
+  }
+  var counts={D:0,I:0,S:0,C:0},coverage={D:0,I:0,S:0,C:0},avg={D:0,I:0,S:0,C:0};
+  members.forEach(function(m){
+    counts[m.primary]++;
+    TYPES.forEach(function(t){if(m.totals[t]>35)coverage[t]++;avg[t]+=m.totals[t]/members.length});
+  });
+  TYPES.forEach(function(t){avg[t]=Math.round(avg[t]*10)/10});
+  var missing=TYPES.filter(function(t){return coverage[t]===0});
+  var distinctPatterns={};members.forEach(function(m){distinctPatterns[patternLabel(m.pattern)]=true});
+  var teamNote="프로파일이 "+Object.keys(distinctPatterns).length+"종류 모인 팀입니다. ";
+  if(missing.length===0)teamNote+="네 요인 모두 누군가의 중간선(35점) 위에 있어 추진·에너지·조율·검증의 빈틈이 적습니다. 역할 분담만 분명히 하면 강합니다.";
+  else teamNote+="아무도 중간선(35점) 위로 올리지 못한 요인은 "+traitList(missing)+"입니다. "+
+    missing.map(function(t){return PROFILE[t].role}).join(", ")+" 역할을 누가 맡을지 정해두면 빈틈이 줄어듭니다.";
+  var ax=axesText(avg);
+  teamNote+=" 팀 평균 총점 프로파일은 "+ax.label+" 쪽입니다.";
+  var distHTML=TYPES.filter(function(t){return counts[t]>0}).map(function(t){
+    return '<div class="seg" style="flex:'+counts[t]+";background:"+colorVar(t)+'">'+t+" 1순위 "+counts[t]+"명</div>";
+  }).join("");
+  var coverageHTML=TYPES.map(function(t){
+    return '<div class="net-bar big"><span style="color:'+colorVar(t)+'">'+t+" "+PROFILE[t].name+'</span>'+
+      '<span class="track"><span class="fill" style="left:0;width:'+(coverage[t]/members.length*100)+"%;background:"+colorVar(t)+'"></span></span>'+
+      '<span class="v">'+coverage[t]+"/"+members.length+"명</span></div>";
+  }).join("");
+  var roleHTML=members.map(function(m){
+    return '<li><span class="m-badge" style="background:'+bgVar(m.primary)+";color:"+colorVar(m.primary)+'">'+patternLabel(m.pattern)+"</span><strong>"+esc(m.name)+"</strong><span>"+esc(patternInfo(m.pattern).name)+" — "+esc(PROFILE[m.primary].role)+"</span></li>";
+  }).join("");
+  var pairHTML=pairs.map(function(p){
+    var active=p.a.name===activePair[0]&&p.b.name===activePair[1];
+    return '<button type="button" class="pair'+(active?" active":"")+'" data-pair="'+esc(p.a.name)+"|"+esc(p.b.name)+'">'+
+      '<span class="who">'+esc(p.a.name)+" × "+esc(p.b.name)+"<small>"+patternLabel(p.a.pattern)+" "+esc(patternInfo(p.a.pattern).name)+" × "+patternLabel(p.b.pattern)+" "+esc(patternInfo(p.b.pattern).name)+" — "+esc(p.analysis.info.verdict)+"</small></span>"+
+      '<span class="score">'+p.score+"<small> 점</small></span></button>";
+  }).join("");
+  var sel=pairs.filter(function(p){return p.a.name===activePair[0]&&p.b.name===activePair[1]})[0]||pairs[0];
+  var an=sel.analysis, info=an.info;
+  var profileNote="공통으로 중간선(35점) 위에 있는 요인: "+traitList(an.shared)+". 서로의 빈틈을 메울 수 있는 요인: "+traitList(an.complement)+"."+
+    (an.sharedLow.length?" 둘 다 뚜렷이 낮은 공통 맹점은 "+traitList(an.sharedLow)+"이라, 이 영역은 체크리스트나 제3자의 눈으로 보완하는 게 좋습니다.":" 둘 다 크게 낮은 공통 맹점은 없습니다.");
+  team.style.display="block";
+  team.innerHTML=
+    '<div class="team-grid">'+
+      '<div class="card"><h3 style="margin:0;font-size:17px">팀 조합 진단</h3>'+
+        '<div class="dist">'+distHTML+"</div>"+
+        '<p style="color:var(--muted);font-size:14.5px;margin:8px 0 0">'+esc(teamNote)+"</p>"+
+        '<h4 class="subhead">팀 평균 총점</h4><div class="net-bars">'+totalsBarsHTML(avg,true)+"</div>"+
+        '<p class="hint">가운데 선이 중간선 35점입니다. 평균이 중간선 아래인 요인은 팀 전체에서 덜 드러나는 영역이에요.</p>'+
+        '<h4 class="subhead">요인별 커버리지</h4><div class="net-bars">'+coverageHTML+"</div>"+
+        '<p class="hint">해당 요인이 35점을 넘어 프로파일에 포함된 멤버 수입니다.</p></div>'+
+      '<div class="card"><h3 style="margin:0;font-size:17px">추천 역할 분담</h3><ul class="role-list">'+roleHTML+"</ul>"+
+        '<div class="btn-row" style="margin-top:18px"><button class="btn small" id="copyTeamBtn" type="button">팀 결과 텍스트 복사</button></div>'+
+        '<p class="hint">복사한 텍스트를 단톡방에 붙여넣어 결과를 공유할 수 있어요.</p></div>'+
+    "</div>"+
+    '<div class="card"><h3 style="margin:0;font-size:17px">멤버 간 궁합 순위</h3>'+
+      '<p style="color:var(--muted);font-size:14px;margin:6px 0 0">1순위 요인 조합, 총점 프로파일의 닮은 정도, 공통 강점과 보완 지점을 함께 계산한 참고 지수입니다. 눌러보면 자세한 해설이 열립니다. 점수가 낮다고 나쁜 조합은 아니에요.</p>'+
+      '<div class="pair-list">'+pairHTML+"</div>"+
+      '<div class="pair-detail">'+
+        '<p class="verdict">'+esc(sel.a.name)+" × "+esc(sel.b.name)+" — "+sel.score+"점 · "+esc(info.verdict)+"</p>"+
+        '<p class="verdict-sub">'+patternLabel(sel.a.pattern)+" "+esc(patternInfo(sel.a.pattern).name)+"("+esc(sel.a.name)+")와 "+patternLabel(sel.b.pattern)+" "+esc(patternInfo(sel.b.pattern).name)+"("+esc(sel.b.name)+")의 조합 해설이에요.</p>"+
+        '<div class="grid3" style="margin-bottom:0">'+
+          '<div class="mini"><h4>잘 맞는 점</h4><p>'+esc(info.good)+"</p></div>"+
+          '<div class="mini"><h4>부딪힐 수 있는 점</h4><p>'+esc(info.friction)+"</p></div>"+
+          '<div class="mini"><h4>이렇게 해보세요</h4><p>'+esc(info.tip)+"</p></div>"+
+        "</div>"+
+        '<div class="mini" style="margin-top:14px"><h4>총점으로 본 보완 관계</h4><p>'+esc(profileNote)+"</p></div>"+
+      "</div></div>";
+  Array.prototype.forEach.call(team.querySelectorAll("[data-pair]"),function(btn){
+    btn.addEventListener("click",function(){
+      activePair=btn.getAttribute("data-pair").split("|");renderTeam();
+    });
+  });
+  $("copyTeamBtn").addEventListener("click",function(){
+    var lines=["[DISC 팀 궁합 결과]",""];
+    members.forEach(function(m){
+      lines.push("· "+m.name+": "+patternLabel(m.pattern)+" "+patternInfo(m.pattern).name+
+        " (총점 "+TYPES.map(function(t){return t+" "+m.totals[t]}).join(" · ")+")");
+      lines.push("  코드: "+codeOf(m));
+    });
+    lines.push("","궁합 순위");
+    pairs.forEach(function(p,i){lines.push((i+1)+". "+p.a.name+" × "+p.b.name+" — "+p.score+"점 · "+p.analysis.info.verdict)});
+    lines.push("","팀 진단: "+teamNote);
+    copyText(lines.join("\n"),"팀 결과를 복사했어요. 단톡방에 붙여넣어 공유하세요.");
+  });
+}
+renderBlock();
+renderMembers();
+</script>
+</body>
+</html>
