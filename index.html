@@ -213,6 +213,20 @@
   .pair .score{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
   .pair .score small{font-size:12px;color:var(--muted);font-weight:700}
   .pair-detail{margin-top:16px}
+  .pair-map{background:var(--surface2);border-radius:18px;padding:10px 6px 4px;margin-top:14px}
+  .pair-map svg{width:min(680px,100%);height:auto;display:block;margin:0 auto}
+  .pair-edge{cursor:pointer;outline:none}
+  .pair-edge:hover .edge-line,.pair-edge:focus .edge-line{stroke:var(--accent);opacity:1}
+  .pair-legend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--muted);margin-top:12px}
+  .pair-legend .lg{display:inline-flex;align-items:center;gap:7px}
+  .pair-legend .sw{display:inline-block;width:30px;border-top:5px solid var(--accent);border-radius:3px}
+  .pair-legend .sw.thin{border-top:2px solid var(--muted);opacity:.6}
+  .pair-legend .sw.dash{border-top:3px dashed var(--ink)}
+  .reco-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .reco-row .reco-lbl{font-size:13.5px;font-weight:800}
+  .reco-chip{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;min-height:40px}
+  .reco-chip.active{background:var(--accent);color:var(--accent-ink)}
+  .reco-left{font-size:13.5px;font-weight:700;color:var(--muted)}
   .verdict{font-size:19px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
   .verdict-sub{color:var(--muted);margin:0 0 16px;font-size:15px}
   footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
@@ -374,7 +388,7 @@
   <section id="members">
     <div class="sec-head">
       <h2>멤버 궁합 · 팀 조합</h2>
-      <p>멤버들의 결과 코드를 모아 붙여넣으면 프로파일, 공통 강점과 서로 보완되는 지점, 공통 맹점, 팀에서 맡으면 좋은 역할, 둘이 함께 일할 때 회사에서 벌어질 법한 장면까지 해설합니다. 입력한 내용은 이 화면을 벗어나면 사라져요. 궁합 점수도 함께 사라지니, 낮은 점수는 못 본 척하기 좋습니다.</p>
+      <p>멤버들의 결과 코드를 모아 붙여넣으면 점수 순위만이 아니라 서로 선을 그어 짝짓기 그림으로 보여주고, 공통 강점과 서로 보완되는 지점, 공통 맹점, 팀에서 맡으면 좋은 역할, 둘이 함께 일할 때 회사에서 벌어질 법한 장면까지 해설합니다. 입력한 내용은 이 화면을 벗어나면 사라져요. 궁합 점수도 함께 사라지니, 낮은 점수는 못 본 척하기 좋습니다.</p>
     </div>
     <div class="add-grid">
       <div class="add-box">
@@ -1084,6 +1098,95 @@ function renderMembers(){
   renderTeam();
 }
 function traitList(list){return list.length?list.map(function(t){return t+" "+PROFILE[t].name}).join(", "):"없음"}
+function pairKey(a,b){return a.name+"|"+b.name}
+/* 전원을 한 번씩만 짝지을 때 궁합 합계가 가장 높은 조합 (홀수면 한 명만 남김) */
+function bestMatching(pairs){
+  var byIdx={};
+  pairs.forEach(function(p){byIdx[members.indexOf(p.a)+"-"+members.indexOf(p.b)]=p});
+  function pairOf(i,j){return byIdx[Math.min(i,j)+"-"+Math.max(i,j)]}
+  if(members.length>12){
+    var used={},chosen=[];
+    pairs.forEach(function(p){
+      var i=members.indexOf(p.a),j=members.indexOf(p.b);
+      if(!used[i]&&!used[j]){used[i]=used[j]=true;chosen.push(p)}
+    });
+    return {pairs:chosen,left:members.filter(function(m,i){return !used[i]})};
+  }
+  function solve(rest,canLeave){
+    if(!rest.length)return {total:0,pairs:[],left:[]};
+    if(rest.length===1)return canLeave?{total:0,pairs:[],left:[members[rest[0]]]}:null;
+    var first=rest[0],best=null;
+    if(canLeave){
+      var skipped=solve(rest.slice(1),false);
+      if(skipped)best={total:skipped.total,pairs:skipped.pairs,left:[members[first]].concat(skipped.left)};
+    }
+    for(var k=1;k<rest.length;k++){
+      var p=pairOf(first,rest[k]);
+      var sub=solve(rest.filter(function(_,idx){return idx!==0&&idx!==k}),canLeave);
+      if(!sub)continue;
+      var cand={total:p.score+sub.total,pairs:[p].concat(sub.pairs),left:sub.left};
+      if(!best||cand.total>best.total)best=cand;
+    }
+    return best;
+  }
+  var all=members.map(function(_,i){return i});
+  return solve(all,members.length%2===1)||{pairs:[],left:[]};
+}
+/* 멤버를 원으로 놓고 궁합을 선으로 잇는 짝짓기 그림 */
+function pairMapHTML(pairs,reco){
+  var n=members.length,W=460,H=n===2?230:420,cx=W/2,cy=H/2;
+  var pos=members.map(function(m,i){
+    if(n===2)return {x:i===0?cx-140:cx+140,y:cy};
+    var ang=-Math.PI/2+i*2*Math.PI/n;
+    return {x:cx+Math.cos(ang)*(n<=4?148:164),y:cy+Math.sin(ang)*(n<=4?130:146)};
+  });
+  var recoKeys={};
+  reco.pairs.forEach(function(p){recoKeys[pairKey(p.a,p.b)]=true});
+  var showAllLabels=pairs.length<=15;
+  function edgeSVG(p,layer){
+    var a=pos[members.indexOf(p.a)],b=pos[members.indexOf(p.b)];
+    var key=pairKey(p.a,p.b),isReco=!!recoKeys[key];
+    var isSel=activePair&&key===activePair[0]+"|"+activePair[1];
+    var w=1.6+(p.score-52)/45*3.4;
+    if(layer==="base"){
+      if(isReco)return "";
+      return '<g class="pair-edge" data-pair="'+esc(key)+'" data-scroll="1" tabindex="0" role="button" aria-label="'+esc(p.a.name)+"와 "+esc(p.b.name)+" 궁합 "+p.score+'점 해설 보기"><title>'+esc(p.a.name)+" × "+esc(p.b.name)+" — "+p.score+'점</title>'+
+        '<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="transparent" stroke-width="24"/>'+
+        '<line class="edge-line" x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="var(--muted)" stroke-width="'+w.toFixed(1)+'" stroke-linecap="round" opacity="'+(0.3+(p.score-52)/45*0.45).toFixed(2)+'"/></g>';
+    }
+    if(layer==="reco"){
+      if(!isReco)return "";
+      return '<g class="pair-edge" data-pair="'+esc(key)+'" data-scroll="1" tabindex="0" role="button" aria-label="추천 짝 '+esc(p.a.name)+"와 "+esc(p.b.name)+" 궁합 "+p.score+'점 해설 보기"><title>추천 짝 · '+esc(p.a.name)+" × "+esc(p.b.name)+" — "+p.score+'점</title>'+
+        '<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="transparent" stroke-width="24"/>'+
+        '<line class="edge-line" x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="var(--accent)" stroke-width="'+(w+2.6).toFixed(1)+'" stroke-linecap="round" opacity="0.95"/></g>';
+    }
+    if(layer==="sel"){
+      if(!isSel)return "";
+      return '<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="var(--ink)" stroke-width="2.6" stroke-dasharray="1 8" stroke-linecap="round" pointer-events="none"/>';
+    }
+    /* score pill */
+    if(!showAllLabels&&!isReco&&!isSel)return "";
+    var mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    if(Math.hypot(mx-cx,my-cy)<34){
+      var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+      mx+=-dy/len*24;my+=dx/len*24;
+    }
+    return '<g pointer-events="none"><rect x="'+(mx-21)+'" y="'+(my-12)+'" width="42" height="24" rx="12" fill="var(--surface)" stroke="'+(isReco?"var(--accent)":"var(--line)")+'" stroke-width="'+(isReco?2:1.2)+'"/>'+
+      '<text x="'+mx+'" y="'+(my+5)+'" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--ink)">'+p.score+'</text></g>';
+  }
+  var nw=n<=6?106:(n<=9?94:84),nh=54;
+  var nodes=members.map(function(m,i){
+    var p=pos[i];
+    var name=m.name.length>7?m.name.slice(0,7)+"…":m.name;
+    return '<g pointer-events="none"><rect x="'+(p.x-nw/2)+'" y="'+(p.y-nh/2)+'" width="'+nw+'" height="'+nh+'" rx="17" fill="'+bgVar(m.primary)+'" stroke="'+colorVar(m.primary)+'" stroke-width="2.4"/>'+
+      '<text x="'+p.x+'" y="'+(p.y-2)+'" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--ink)">'+esc(name)+'</text>'+
+      '<text x="'+p.x+'" y="'+(p.y+17)+'" text-anchor="middle" font-size="13" font-weight="800" fill="'+colorVar(m.primary)+'">'+patternLabel(m.pattern)+'</text></g>';
+  }).join("");
+  var layers=["base","reco","sel","pill"].map(function(layer){
+    return pairs.map(function(p){return edgeSVG(p,layer)}).join("");
+  }).join("");
+  return '<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="멤버 '+n+'명의 궁합을 선으로 이은 짝짓기 그림. 굵은 선이 추천 짝입니다.">'+layers+nodes+"</svg>";
+}
 function renderTeam(){
   var team=$("team");
   if(members.length<2){
@@ -1131,8 +1234,20 @@ function renderTeam(){
   var pairWork=PAIR_WORK[[sel.a.primary,sel.b.primary].sort(function(x,y){return TYPES.indexOf(x)-TYPES.indexOf(y)}).join("-")]||"";
   var profileNote="공통으로 중간선(35점) 위에 있는 요인: "+traitList(an.shared)+". 서로의 빈틈을 메울 수 있는 요인: "+traitList(an.complement)+"."+
     (an.sharedLow.length?" 둘 다 뚜렷이 낮은 공통 맹점은 "+traitList(an.sharedLow)+"이라, 이 영역은 체크리스트나 제3자의 눈으로 보완하는 게 좋습니다. 둘 다 못 보는 구멍은 표로 메우는 게 빠릅니다.":" 둘 다 크게 낮은 공통 맹점은 없습니다. 구멍이 없다는 뜻이니, 이제 남은 건 실행뿐입니다.");
+  var reco=bestMatching(pairs);
+  var recoHTML=reco.pairs.map(function(p){
+    var active=p.a.name===activePair[0]&&p.b.name===activePair[1];
+    return '<button type="button" class="reco-chip'+(active?" active":"")+'" data-pair="'+esc(pairKey(p.a,p.b))+'" data-scroll="1">'+esc(p.a.name)+" — "+esc(p.b.name)+" · "+p.score+"점</button>";
+  }).join("")+(reco.left.length?'<span class="reco-left">혼자 남은 '+esc(reco.left[0].name)+" — 홀수라서예요. 성격 탓 아닙니다.</span>":"");
+  var mapCard='<div class="card" style="margin-bottom:14px"><h3 style="margin:0;font-size:17px">서로 짝짓기 그림</h3>'+
+    '<p style="color:var(--muted);font-size:14px;margin:6px 0 0">점수만 나열하지 않고 멤버끼리 선을 그었습니다. '+(members.length>12?"궁합이 높은 짝부터 골라 추천 조합을":"전원을 한 번씩만 짝지을 때 궁합 합계가 가장 높은 조합을")+' 굵은 파란 선으로 표시했어요. 선을 누르면 그 짝의 해설로 이동합니다.</p>'+
+    '<div class="pair-map">'+pairMapHTML(pairs,reco)+"</div>"+
+    '<div class="pair-legend"><span class="lg"><span class="sw"></span>추천 짝짓기</span>'+
+    '<span class="lg"><span class="sw thin"></span>그 밖의 짝 · 선이 굵을수록 궁합 점수가 높음</span>'+
+    '<span class="lg"><span class="sw dash"></span>지금 보고 있는 짝</span></div>'+
+    '<div class="reco-row"><span class="reco-lbl">추천 짝짓기</span>'+recoHTML+"</div></div>";
   team.style.display="block";
-  team.innerHTML=
+  team.innerHTML=mapCard+
     '<div class="team-grid">'+
       '<div class="card"><h3 style="margin:0;font-size:17px">팀 조합 진단</h3>'+
         '<div class="dist">'+distHTML+"</div>"+
@@ -1160,8 +1275,16 @@ function renderTeam(){
         '<div class="mini" style="margin-top:14px"><h4>총점으로 본 보완 관계</h4><p>'+esc(profileNote)+"</p></div>"+
       "</div></div>";
   Array.prototype.forEach.call(team.querySelectorAll("[data-pair]"),function(btn){
-    btn.addEventListener("click",function(){
+    function choose(){
       activePair=btn.getAttribute("data-pair").split("|");renderTeam();
+      if(btn.getAttribute("data-scroll")){
+        var detail=team.querySelector(".pair-detail");
+        if(detail)detail.scrollIntoView({behavior:"smooth",block:"start"});
+      }
+    }
+    btn.addEventListener("click",choose);
+    btn.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();choose()}
     });
   });
   $("copyTeamBtn").addEventListener("click",function(){
@@ -1171,6 +1294,9 @@ function renderTeam(){
         " (총점 "+TYPES.map(function(t){return t+" "+m.totals[t]}).join(" · ")+")");
       lines.push("  코드: "+codeOf(m));
     });
+    lines.push("","추천 짝짓기");
+    reco.pairs.forEach(function(p){lines.push("· "+p.a.name+" — "+p.b.name+" ("+p.score+"점)")});
+    if(reco.left.length)lines.push("· 혼자 남음: "+reco.left[0].name);
     lines.push("","궁합 순위");
     pairs.forEach(function(p,i){lines.push((i+1)+". "+p.a.name+" × "+p.b.name+" — "+p.score+"점 · "+p.analysis.info.verdict)});
     lines.push("","팀 진단: "+teamNote);
